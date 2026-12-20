@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#14352a">
   <meta name="description" content="修一下：用原创中文步骤查询马桶、水管、家电和家里常见故障的自助排查方法。">
   <title>修一下</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -16,18 +17,27 @@
         <span class="brand-mark" aria-hidden="true">修</span>
         <span>
           <strong>修一下</strong>
-          <small>家庭故障自助查询</small>
+          <small>先看清楚，再动手</small>
         </span>
       </a>
-      <a class="topbar-link" href="#/safety" data-nav>安全须知</a>
+      <a class="topbar-link" href="#/safety" data-nav>安全</a>
     </header>
 
     <main id="content" class="main" tabindex="-1"></main>
 
     <nav class="tabbar" aria-label="主要页面">
-      <a href="#/" data-nav data-tab="home">首页</a>
-      <a href="#/browse" data-nav data-tab="browse">分类</a>
-      <a href="#/saved" data-nav data-tab="saved">收藏</a>
+      <a href="#/" data-nav data-tab="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8 12 4l8 6.8V20a1 1 0 0 1-1 1h-5.2v-6.2H10.2V21H5a1 1 0 0 1-1-1z"/></svg>
+        <span>首页</span>
+      </a>
+      <a href="#/browse" data-nav data-tab="browse">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>
+        <span>分类</span>
+      </a>
+      <a href="#/saved" data-nav data-tab="saved">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-3.4L6 21V4.5a1 1 0 0 1 1-1z"/></svg>
+        <span>收藏</span>
+      </a>
     </nav>
   </div>
   <script src="js/data.js"></script>

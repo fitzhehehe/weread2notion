@@ -79,17 +79,29 @@
       .map((item) => item.guide);
   }
 
+  const categoryIcons = {
+    bathroom: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3H7zm-1 5h12v2.2c0 3.4-2.2 6.2-5.2 7.1V21H11.2v-3.7C8.2 16.4 6 13.6 6 10.2z"/></svg>',
+    kitchen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v2H4zm2 3h12v6.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5zm3-8h6v3H9z"/></svg>',
+    appliance: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v4H8zm-2 5h12v13H6zm3 3v2h6v-2zm0 4v2h6v-2z"/></svg>',
+    electric: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 6 13h5l-1 9 8-12h-5z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9a2 2 0 0 1 2 2v14H5zm9 6h2v2h-2zM18 8h2v12h-2z"/></svg>'
+  };
+
+  function mark(categoryId) {
+    return `<span class="mark tone-${categoryId}">${categoryIcons[categoryId] || ""}</span>`;
+  }
+
   function guideCard(guide) {
     const category = categoryMap[guide.category];
     return `
-      <article class="guide-card">
+      <article class="guide-card tone-${guide.category}">
         <a class="card-link" href="#/g/${guide.id}" data-nav>
           <h3>${escapeHtml(guide.title)}</h3>
           <p class="muted">${escapeHtml(guide.summary)}</p>
           <div class="meta-row">
-            <span>${escapeHtml(category.name)}</span>
-            <span>${escapeHtml(guide.difficulty)}</span>
-            <span>${guide.minutes} 分钟</span>
+            <span class="pill">${escapeHtml(category.name)}</span>
+            <span class="pill">${escapeHtml(guide.difficulty)}</span>
+            <span class="pill">${guide.minutes} 分钟</span>
           </div>
         </a>
       </article>
@@ -113,38 +125,53 @@
   function renderHome() {
     const recent = readList(recentKey).map((id) => guideMap[id]).filter(Boolean);
     main.innerHTML = `
-      <section class="hero">
-        <h1>先查原因，再动手</h1>
-        <p class="lede">查询马桶、水管、家电和家里常见故障。步骤是原创整理，只做家庭自助排查。</p>
+      <section class="guide-hero">
+        <p class="kicker">家里出了状况</p>
+        <h1 class="page-title">先查原因，再动手</h1>
+        <p class="lede">马桶、水管、家电都能查。下面是原创排查步骤，只做家庭自助。</p>
         ${searchForm("")}
       </section>
       <section class="section">
-        <h2>常见问题</h2>
+        <div class="section-head">
+          <h2>现在最常见</h2>
+          <span>点一下就查</span>
+        </div>
         <div class="symptom-grid">
           ${data.symptoms
             .map(
               (item) =>
-                `<a class="symptom" href="#/search?q=${encodeURIComponent(item.q)}" data-nav>${escapeHtml(item.label)}</a>`
+                `<a class="symptom" href="#/search?q=${encodeURIComponent(item.q)}" data-nav>${escapeHtml(item.label)}<small>查看排查</small></a>`
             )
             .join("")}
         </div>
       </section>
       <section class="section">
-        <h2>按位置查找</h2>
-        <div class="chip-row">
+        <div class="section-head">
+          <h2>按位置找</h2>
+          <span>五个区域</span>
+        </div>
+        <div class="place-grid">
           ${data.categories
-            .map((item) => `<a class="chip" href="#/c/${item.id}" data-nav>${escapeHtml(item.name)}</a>`)
+            .map(
+              (item) => `
+                <a class="place tone-${item.id}" href="#/c/${item.id}" data-nav>
+                  ${mark(item.id)}
+                  <strong>${escapeHtml(item.name)}</strong>
+                  <small>${escapeHtml(item.blurb)}</small>
+                </a>`
+            )
             .join("")}
         </div>
       </section>
       ${
         recent.length
-          ? `<section class="section"><h2>最近看过</h2><div class="card-grid">${recent.map(guideCard).join("")}</div></section>`
+          ? `<section class="section"><div class="section-head"><h2>最近看过</h2></div><div class="card-grid">${recent.map(guideCard).join("")}</div></section>`
           : ""
       }
       <section class="section notice">
-        <h2>动手前先看安全须知</h2>
-        <p>燃气、强电、漏电和反复跳闸不要硬修。完整说明见 <a href="#/safety" data-nav>安全须知</a>。</p>
+        <h2>动手前先看安全</h2>
+        <p>燃气、强电、漏电和反复跳闸不要硬修。</p>
+        <p><a class="text-link" href="#/safety" data-nav>查看安全须知</a></p>
       </section>
     `;
     document.title = "修一下";
@@ -155,9 +182,10 @@
     main.innerHTML = `
       <a class="back-link" href="#/" data-nav>返回首页</a>
       <h1 class="page-title">查询结果</h1>
+      <p class="lede">${query ? `正在查“${escapeHtml(query)}”` : "输入故障后再查"}</p>
       ${searchForm(query)}
       <section class="section">
-        <h2>${results.length ? `找到 ${results.length} 条` : "没有直接匹配"}</h2>
+        <div class="section-head"><h2>${results.length ? `找到 ${results.length} 条` : "没有直接匹配"}</h2></div>
         ${
           results.length
             ? `<div class="card-grid">${results.map(guideCard).join("")}</div>`
@@ -171,10 +199,12 @@
   function renderBrowse(categoryId) {
     const current = categoryId && categoryMap[categoryId] ? categoryId : "";
     const guides = current ? data.guides.filter((item) => item.category === current) : data.guides;
+    const banner = current
+      ? `<div class="category-banner tone-${current}">${mark(current)}<div><h1 class="page-title">${escapeHtml(categoryMap[current].name)}</h1><p>${escapeHtml(categoryMap[current].blurb)}</p></div></div>`
+      : `<h1 class="page-title">按位置找</h1><p class="lede">先选家里哪一块出了问题。</p>`;
     main.innerHTML = `
-      <h1 class="page-title">${current ? escapeHtml(categoryMap[current].name) : "全部分类"}</h1>
-      <p class="lede">${current ? escapeHtml(categoryMap[current].blurb) : "按位置查看原创排查步骤。"}</p>
-      <div class="chip-row section">
+      ${banner}
+      <div class="chip-row">
         <a class="chip" href="#/browse" data-nav ${current ? "" : 'aria-current="true"'}>全部</a>
         ${data.categories
           .map(
@@ -184,7 +214,7 @@
           .join("")}
       </div>
       <section class="section">
-        <h2>${guides.length} 篇指南</h2>
+        <div class="section-head"><h2>${guides.length} 篇指南</h2></div>
         <div class="card-grid">${guides.map(guideCard).join("")}</div>
       </section>
     `;
@@ -241,12 +271,12 @@
             .join("")}
         </ol>
       </section>
-      <section class="section notice">
+      <section class="section notice stop">
         <h2>这些情况请停手</h2>
         <ul class="plain-list">${guide.stopIf.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
       </section>
       <section class="section">
-        <h2>相关问题</h2>
+        <div class="section-head"><h2>相关问题</h2></div>
         <div class="card-grid">${guide.related.map((relatedId) => guideMap[relatedId]).filter(Boolean).map(guideCard).join("")}</div>
       </section>
     `;
@@ -257,7 +287,7 @@
     const saved = readList(savedKey).map((id) => guideMap[id]).filter(Boolean);
     main.innerHTML = `
       <h1 class="page-title">收藏</h1>
-      <p class="lede">收藏只保存在这台设备的浏览器里。</p>
+      <p class="lede">只保存在这台手机的浏览器里，方便下次直接打开。</p>
       <section class="section">
         ${
           saved.length
@@ -273,7 +303,7 @@
     main.innerHTML = `
       <a class="back-link" href="#/" data-nav>返回首页</a>
       <h1 class="page-title">安全须知</h1>
-      <section class="section notice">
+      <section class="section notice stop">
         <h2>这些情况不要自己拆</h2>
         <ul class="plain-list">
           <li>闻到燃气味：不要开关电器和灯，关闭灶前阀，开窗，到室外联系燃气公司。</li>
@@ -304,7 +334,11 @@
   }
 
   function setActiveTab(route) {
-    const tab = route.parts[0] === "saved" ? "saved" : route.parts[0] === "browse" || route.parts[0] === "c" ? "browse" : "home";
+    const tab = route.parts[0] === "saved"
+      ? "saved"
+      : ["browse", "c", "g"].includes(route.parts[0])
+        ? "browse"
+        : "home";
     document.querySelectorAll("[data-tab]").forEach((link) => {
       if (link.getAttribute("data-tab") === tab) {
         link.setAttribute("aria-current", "page");
