@@ -1,0 +1,17 @@
+<view class="page {{large ? 'large' : ''}}" wx:if="{{node}}">
+  <text class="kicker">问答分流</text>
+  <text class="title">{{node.title}}</text>
+  <text class="lede">{{node.hint}}</text>
+  <view class="choice" wx:for="{{node.choices}}" wx:key="label" data-index="{{index}}" bindtap="choose">
+    <text>{{item.label}}</text>
+  </view>
+  <view class="notice">
+    <text class="h2">拿不准就先停</text>
+    <text class="line">有燃气味、焦味、冒烟或漏电时，不要继续选，直接看停手说明。</text>
+    <text class="link" bindtap="openStop">查看停手方略</text>
+  </view>
+</view>
+<view class="page" wx:else>
+  <text class="title">没有找到这个问题</text>
+  <button class="btn" bindtap="goHome">回到首页</button>
+</view>

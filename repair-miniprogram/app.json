@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/plans/plans",
+    "pages/browse/browse",
+    "pages/mine/mine",
+    "pages/search/search",
+    "pages/category/category",
+    "pages/guide/guide",
+    "pages/plan/plan",
+    "pages/ask/ask",
+    "pages/safety/safety"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0071ce",
+    "navigationBarTitleText": "修一下",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#ffffff",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#4b5563",
+    "selectedColor": "#0071ce",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "images/tab-home.png",
+        "selectedIconPath": "images/tab-home-on.png"
+      },
+      {
+        "pagePath": "pages/plans/plans",
+        "text": "方略",
+        "iconPath": "images/tab-plans.png",
+        "selectedIconPath": "images/tab-plans-on.png"
+      },
+      {
+        "pagePath": "pages/browse/browse",
+        "text": "分类",
+        "iconPath": "images/tab-browse.png",
+        "selectedIconPath": "images/tab-browse-on.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "images/tab-mine.png",
+        "selectedIconPath": "images/tab-mine-on.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

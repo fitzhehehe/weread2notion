@@ -1,0 +1,44 @@
+<view class="page {{large ? 'large' : ''}}">
+  <text class="title">查询结果</text>
+  <text class="lede">{{query ? '正在查“' + query + '”' : '输入故障后再查'}}</text>
+  <text class="search-label">描述故障，例如“马桶一直流水”</text>
+  <view class="search-row">
+    <input class="search-input" value="{{query}}" confirm-type="search" bindinput="onQuery" bindconfirm="onSearch" />
+    <button class="btn" bindtap="onSearch">查询</button>
+  </view>
+  <view class="ask-card" bindtap="openAsk">
+    <text>说不清是什么故障？</text>
+    <text class="muted">按几个问题往下选</text>
+  </view>
+
+  <view class="section" wx:if="{{plans.length}}">
+    <view class="section-head"><text class="h2">相关方略</text></view>
+    <view class="plan-card" wx:for="{{plans}}" wx:key="id" data-id="{{item.id}}" bindtap="openPlan">
+      <text>{{item.title}}</text>
+      <text class="muted">{{item.when}}</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head"><text class="h2">{{guides.length ? '找到 ' + guides.length + ' 条指南' : '没有直接匹配的指南'}}</text></view>
+    <view wx:if="{{guides.length}}">
+      <view class="guide-card" wx:for="{{guides}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+        <text>{{item.title}}</text>
+        <text class="muted">{{item.summary}}</text>
+        <view class="meta">
+          <text class="pill">{{item.categoryName}}</text>
+          <text class="pill">{{item.difficulty}}</text>
+          <text class="pill">{{item.minutes}} 分钟</text>
+        </view>
+      </view>
+    </view>
+    <view class="empty" wx:else>
+      <text class="lede">试试更短的说法，或先点下面的常见问题。</text>
+      <view class="chips">
+        <view class="chip" wx:for="{{symptoms}}" wx:key="label" data-q="{{item.q}}" bindtap="openQuery">{{item.label}}</view>
+      </view>
+      <text class="link" bindtap="openAsk">开始问答</text>
+      <text class="link" bindtap="openPlans">查看方略</text>
+    </view>
+  </view>
+</view>

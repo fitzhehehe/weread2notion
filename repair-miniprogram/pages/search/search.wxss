@@ -1,0 +1,11 @@
+.guide-card text,
+.plan-card text,
+.ask-card text {
+  display: block;
+  font-weight: 700;
+}
+
+.empty .link {
+  display: block;
+  margin-top: 16rpx;
+}

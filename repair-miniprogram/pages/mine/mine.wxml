@@ -1,0 +1,37 @@
+<view class="page {{large ? 'large' : ''}}">
+  <text class="title">我的</text>
+  <text class="lede">进行中、收藏和修好记录只保存在这台手机的微信里。</text>
+  <view class="toolbar">
+    <button class="btn secondary" bindtap="toggleText">{{large ? '标准字号' : '大字阅读'}}</button>
+    <button class="btn secondary" bindtap="openSafety">安全须知</button>
+  </view>
+
+  <view class="empty" wx:if="{{empty}}">
+    <text class="lede">还没有记录。打开一篇指南后，可以勾步骤、收藏，或点“修好了”。</text>
+    <button class="btn" bindtap="openBrowse">去分类看看</button>
+  </view>
+
+  <view class="section" wx:if="{{resume.length}}">
+    <view class="section-head"><text class="h2">进行中</text></view>
+    <view class="resume-card" wx:for="{{resume}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+      <text>{{item.title}}</text>
+      <text class="muted">已完成 {{item.done}} / {{item.total}} 步，点这里继续</text>
+    </view>
+  </view>
+
+  <view class="section" wx:if="{{saved.length}}">
+    <view class="section-head"><text class="h2">收藏</text></view>
+    <view class="guide-card" wx:for="{{saved}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+      <text>{{item.title}}</text>
+      <text class="muted">{{item.summary}}</text>
+    </view>
+  </view>
+
+  <view class="section" wx:if="{{fixed.length}}">
+    <view class="section-head"><text class="h2">修好了</text></view>
+    <view class="guide-card" wx:for="{{fixed}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+      <text>{{item.title}}</text>
+      <text class="muted">{{item.summary}}</text>
+    </view>
+  </view>
+</view>

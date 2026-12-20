@@ -1,0 +1,9 @@
+.guide-card text,
+.resume-card text {
+  display: block;
+  font-weight: 700;
+}
+
+.empty .btn {
+  margin-top: 20rpx;
+}

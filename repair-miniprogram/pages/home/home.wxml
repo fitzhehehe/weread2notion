@@ -1,0 +1,87 @@
+<view class="page {{large ? 'large' : ''}}">
+  <text class="kicker">家里出了状况</text>
+  <text class="title">先查原因，再动手</text>
+  <text class="lede">马桶、水管、家电都能查。现在有 {{guideCount}} 篇原创排查步骤，只做家庭自助。</text>
+
+  <text class="search-label">描述故障，例如“马桶一直流水”</text>
+  <view class="search-row">
+    <input class="search-input" value="{{query}}" confirm-type="search" placeholder="马桶一直流水" bindinput="onQuery" bindconfirm="onSearch" />
+    <button class="btn" bindtap="onSearch">查询</button>
+  </view>
+
+  <view class="ask-card" bindtap="openAsk">
+    <text>说不清是什么故障？</text>
+    <text class="muted">按几个问题往下选，先停手的情况会单独标出</text>
+  </view>
+
+  <view class="section" wx:if="{{resume.length}}">
+    <view class="section-head"><text class="h2">接着修</text></view>
+    <view class="resume-card" wx:for="{{resume}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+      <text>{{item.title}}</text>
+      <text class="muted">已完成 {{item.done}} / {{item.total}} 步，点这里继续</text>
+    </view>
+  </view>
+
+  <view class="section" wx:if="{{queries.length}}">
+    <view class="section-head">
+      <text class="h2">最近查过</text>
+      <text class="link" bindtap="clearQueries">清除</text>
+    </view>
+    <view class="chips">
+      <view class="chip" wx:for="{{queries}}" wx:key="*this" data-q="{{item}}" bindtap="openQuery">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="h2">先看方略</text>
+      <text class="link" bindtap="openPlans">全部方略</text>
+    </view>
+    <view class="grid-2">
+      <view class="plan-card" wx:for="{{plans}}" wx:key="id" data-id="{{item.id}}" bindtap="openPlan">
+        <text>{{item.title}}</text>
+        <text class="muted">{{item.count}} 篇相关指南</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="h2">现在最常见</text>
+      <text class="muted">点一下就查</text>
+    </view>
+    <view class="grid-2">
+      <view class="symptom" wx:for="{{symptoms}}" wx:key="label" data-q="{{item.q}}" bindtap="openQuery">
+        <text>{{item.label}}</text>
+        <text class="muted">查看排查</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="h2">按位置找</text>
+      <text class="muted">五个区域</text>
+    </view>
+    <view class="grid-2">
+      <view class="place" wx:for="{{categories}}" wx:key="id" data-id="{{item.id}}" bindtap="openCategory">
+        <text>{{item.name}}</text>
+        <text class="muted">{{item.blurb}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section" wx:if="{{recent.length}}">
+    <view class="section-head"><text class="h2">最近看过</text></view>
+    <view class="guide-card" wx:for="{{recent}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+      <text>{{item.title}}</text>
+      <text class="muted">{{item.summary}}</text>
+    </view>
+  </view>
+
+  <view class="section notice">
+    <text class="h2">动手前先看安全</text>
+    <text class="line">燃气、强电、漏电、反复跳闸，以及焦味和持续渗水，都不要硬修。</text>
+    <text class="link" bindtap="openSafety">查看安全须知</text>
+  </view>
+</view>
