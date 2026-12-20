@@ -16,7 +16,7 @@
 
   function readList(key) {
     try {
-      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      const value = JSON.parse(readValue(key) || "[]");
       return Array.isArray(value) ? value : [];
     } catch {
       return [];
@@ -24,12 +24,44 @@
   }
 
   function writeList(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      return;
+    }
+  }
+
+  function writeValue(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      return;
+    }
+  }
+
+  function readValue(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function removeValue(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      return;
+    }
+  }
+
+  function isWeChat() {
+    return /MicroMessenger/i.test(navigator.userAgent || "");
   }
 
   function readMap(key) {
     try {
-      const value = JSON.parse(localStorage.getItem(key) || "{}");
+      const value = JSON.parse(readValue(key) || "{}");
       return value && typeof value === "object" && !Array.isArray(value) ? value : {};
     } catch {
       return {};
@@ -48,7 +80,7 @@
   function writeDoneSteps(id, indexes) {
     const all = readSteps();
     all[id] = indexes;
-    localStorage.setItem(stepsKey, JSON.stringify(all));
+    writeValue(stepsKey, JSON.stringify(all));
   }
 
   function checkedTools(id) {
@@ -59,23 +91,44 @@
   function writeCheckedTools(id, names) {
     const all = readMap(toolsKey);
     all[id] = names;
-    localStorage.setItem(toolsKey, JSON.stringify(all));
+    writeValue(toolsKey, JSON.stringify(all));
   }
 
   function escapeHtml(value) {
     return String(value)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;");
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function currentRoutePath() {
+    const hash = location.hash && location.hash !== "#content" ? location.hash.replace(/^#/, "") : "";
+    if (hash) return hash.startsWith("/") ? hash : "/" + hash;
+    const shared = new URLSearchParams(location.search).get("r");
+    if (shared) return shared.startsWith("/") ? shared : "/" + shared;
+    return "/";
   }
 
   function parseRoute() {
-    const raw = location.hash.replace(/^#/, "") || "/";
+    const raw = currentRoutePath() || "/";
     const [path, queryString] = raw.split("?");
     const params = new URLSearchParams(queryString || "");
     const parts = path.split("/").filter(Boolean);
     return { path: "/" + parts.join("/"), parts, params };
+  }
+
+  function shareUrl() {
+    const route = currentRoutePath();
+    const url = new URL(location.href);
+    url.searchParams.set("r", route);
+    url.hash = "#" + route;
+    return url.toString();
+  }
+
+  function wechatHint() {
+    if (!isWeChat()) return "";
+    return `<p class="wechat-hint">在微信里可点右上角发给家人。复制链接后，对方打开仍会回到这一页。</p>`;
   }
 
   function navigate(hash) {
@@ -107,7 +160,7 @@
   }
 
   function applyTextSize() {
-    const large = localStorage.getItem(textKey) === "large";
+    const large = readValue(textKey) === "large";
     document.body.classList.toggle("large-text", large);
     const button = document.querySelector("[data-text-size]");
     if (!button) return;
@@ -301,6 +354,7 @@
         <p class="lede">马桶、水管、家电都能查。下面是原创排查步骤，只做家庭自助。</p>
         ${searchForm("")}
         ${askCard()}
+        ${wechatHint()}
       </section>
       ${
         resume.length
@@ -481,6 +535,7 @@
           <button class="btn secondary" type="button" data-reset-steps="${guide.id}">清除步骤进度</button>
         </div>
         <p class="copy-status" id="copy-status" role="status"></p>
+        ${wechatHint()}
         <nav class="jump-row" aria-label="本页段落">
           <button type="button" data-jump="sec-judge">先判断</button>
           <button type="button" data-jump="sec-tools">准备工具</button>
@@ -794,7 +849,8 @@
   }
 
   async function copyCurrentLink() {
-    const text = location.href;
+    const text = shareUrl();
+    if (isWeChat()) return legacyCopy(text);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
@@ -842,9 +898,9 @@
     }
     const textButton = event.target.closest("[data-text-size]");
     if (textButton) {
-      const next = localStorage.getItem(textKey) === "large" ? "" : "large";
-      if (next) localStorage.setItem(textKey, next);
-      else localStorage.removeItem(textKey);
+      const next = readValue(textKey) === "large" ? "" : "large";
+      if (next) writeValue(textKey, next);
+      else removeValue(textKey);
       applyTextSize();
       return;
     }
@@ -928,13 +984,46 @@
     }
   });
 
+  function lockWeChatFont() {
+    function apply() {
+      if (window.WeixinJSBridge && window.WeixinJSBridge.invoke) {
+        window.WeixinJSBridge.invoke("setFontSizeCallback", { fontSize: 0 });
+      }
+    }
+    if (window.WeixinJSBridge) apply();
+    else document.addEventListener("WeixinJSBridgeReady", apply, false);
+  }
+
+  function syncKeyboard() {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const covered = window.innerHeight - viewport.height > 120;
+    document.body.classList.toggle("keyboard-open", covered);
+  }
+
   window.addEventListener("hashchange", () => {
     if (location.hash === "#content") return;
     render();
   });
 
+  window.addEventListener("pageshow", () => {
+    render();
+  });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncKeyboard);
+    window.visualViewport.addEventListener("scroll", syncKeyboard);
+  }
+
+  if (isWeChat()) document.body.classList.add("in-wechat");
+  lockWeChatFont();
   applyTextSize();
-  if (!location.hash) {
+
+  const shared = new URLSearchParams(location.search).get("r");
+  if (!location.hash && shared) {
+    const next = shared.startsWith("/") ? shared : "/" + shared;
+    location.replace(location.pathname + "#" + next);
+  } else if (!location.hash) {
     location.replace("#/");
   } else {
     render();
