@@ -1,10 +1,10 @@
 window.REPAIR_DATA = {
   categories: [
-    { id: "bathroom", name: "卫浴马桶", blurb: "流水、堵塞、漏水和座圈松动" },
-    { id: "kitchen", name: "厨房下水", blurb: "洗菜盆、返水和油烟机" },
-    { id: "appliance", name: "常见家电", blurb: "冰箱、洗衣机、空调和厨电" },
-    { id: "electric", name: "水电灯具", blurb: "跳闸、插座、灯和水管接头" },
-    { id: "home", name: "门窗家具", blurb: "门锁、合页、窗户和抽屉" }
+    { id: "bathroom", name: "卫浴马桶", blurb: "流水、堵塞、淋浴和座圈松动" },
+    { id: "kitchen", name: "厨房下水", blurb: "洗菜盆、洗碗机、返水和油烟机" },
+    { id: "appliance", name: "常见家电", blurb: "冰箱、洗衣机、空调、风扇和厨电" },
+    { id: "electric", name: "水电灯具", blurb: "跳闸、插座、开关、灯和水管接头" },
+    { id: "home", name: "门窗家具", blurb: "门锁、纱窗、窗帘、地板和墙面" }
   ],
   symptoms: [
     { label: "马桶一直流水", q: "马桶一直流水" },
@@ -14,7 +14,11 @@ window.REPAIR_DATA = {
     { label: "洗衣机不排水", q: "洗衣机不排水" },
     { label: "家里跳闸", q: "跳闸" },
     { label: "灯不亮", q: "灯不亮" },
-    { label: "门锁卡住", q: "门锁卡住" }
+    { label: "门锁卡住", q: "门锁卡住" },
+    { label: "空调不制热", q: "空调不制热" },
+    { label: "洗衣机震动", q: "洗衣机震动" },
+    { label: "墙面发霉", q: "墙面发霉" },
+    { label: "洗碗机不排水", q: "洗碗机不排水" }
   ],
   guides: [
     {
@@ -233,7 +237,7 @@ window.REPAIR_DATA = {
         { title: "观察排水", detail: "倒一盆水，应能较快排走。若排水慢，再考虑深层堵塞。" }
       ],
       stopIf: ["整层卫生间都反味。", "地漏持续返水。"],
-      related: ["toilet-clog", "sink-slow"]
+      related: ["toilet-clog", "sink-slow", "bathtub-slow"]
     },
     {
       id: "faucet-drip",
@@ -281,7 +285,7 @@ window.REPAIR_DATA = {
         { title: "装回试水", detail: "检查垫圈后装回，分别试冷热水。若整屋水压都低，就不是花洒本身的问题。" }
       ],
       stopIf: ["全屋水压突然下降。", "热水器出水异常并伴随异响。"],
-      related: ["faucet-drip", "heater-no-hot"]
+      related: ["faucet-drip", "heater-no-hot", "shower-hose-leak"]
     },
     {
       id: "angle-valve",
@@ -449,7 +453,7 @@ window.REPAIR_DATA = {
         { title: "观察结霜和风扇", detail: "冷冻室若被厚霜堵死，冷气可能送不到冷藏室。按说明书除霜，不要用刀具铲冰。" }
       ],
       stopIf: ["有焦糊味或插座发热。", "压缩机不启动或频繁咔嗒。", "清洁和除霜后仍完全不制冷。"],
-      related: ["fridge-frost", "outlet-dead"]
+      related: ["fridge-frost", "fridge-door", "fridge-noise", "outlet-dead"]
     },
     {
       id: "fridge-frost",
@@ -497,7 +501,7 @@ window.REPAIR_DATA = {
         { title: "再运行排水程序", detail: "选择单排水或脱水，观察是否恢复。若泵完全无声，可能是泵或控制故障。" }
       ],
       stopIf: ["打开过滤器后漏水不止。", "机器漏电或有焦味。", "清理后仍完全不排水。"],
-      related: ["washer-leak", "washer-no-spin", "sink-backflow"]
+      related: ["washer-leak", "washer-no-spin", "washer-no-fill", "washer-shake", "sink-backflow"]
     },
     {
       id: "washer-leak",
@@ -569,7 +573,7 @@ window.REPAIR_DATA = {
         { title: "观察室外机", detail: "制冷时室外机应运转并排热风。若室外机完全不工作，记录故障代码后报修。" }
       ],
       stopIf: ["漏电保护跳闸。", "室外机结厚霜或有异常撞击声。", "清洗滤网后仍完全不制冷。"],
-      related: ["ac-leak", "breaker-trip"]
+      related: ["ac-leak", "ac-not-hot", "ac-smell", "breaker-trip"]
     },
     {
       id: "ac-leak",
@@ -808,7 +812,7 @@ window.REPAIR_DATA = {
         { title: "仍不亮就停手", detail: "新灯泡也不亮，且回路有电，问题可能在灯座或线路，停止继续拆装。" }
       ],
       stopIf: ["灯座发黑或熔化。", "开关冒火花。", "需要拆开灯具内部接线。"],
-      related: ["light-flicker", "breaker-trip", "outlet-dead"]
+      related: ["light-flicker", "switch-dead", "breaker-trip", "outlet-dead"]
     },
     {
       id: "light-flicker",
@@ -977,6 +981,486 @@ window.REPAIR_DATA = {
       ],
       stopIf: ["墙面空鼓或渗水。", "需要在不明管线位置钻孔。", "悬挂的是可能砸伤人的重物。"],
       related: ["door-hinge"]
+    },
+    {
+      id: "shower-hose-leak",
+      title: "花洒软管或淋浴漏水",
+      category: "bathroom",
+      aliases: ["花洒漏水", "淋浴软管滴水", "洗澡时墙边漏水", "花洒接头漏"],
+      difficulty: "简单",
+      minutes: 20,
+      tools: ["干毛巾", "活动扳手", "备用垫圈"],
+      summary: "先擦干，分清是花洒头、软管接头，还是墙内出水口在漏。能换垫圈的先换垫圈。",
+      safety: ["拆接头前先关冷热水。", "不要站在湿滑地面上用力拧死塑料螺母。"],
+      diagnose: [
+        "只有开花洒时接头滴水，优先查软管两端垫圈。",
+        "关着花洒墙面仍湿，可能是墙内接头或防水问题。",
+        "软管鼓包、发硬或表皮开裂，应整根更换，不要缠胶带凑合。"
+      ],
+      steps: [
+        { title: "关水并擦干", detail: "关闭淋浴冷热水，把花洒、软管和墙边擦干，再分别打开冷热水，看第一处湿痕。" },
+        { title: "检查垫圈", detail: "拧下软管，看两端橡胶垫是否压扁、裂开或没放正。换上同规格垫圈后用手拧紧，再用扳手轻轻加力。" },
+        { title: "更换老化软管", detail: "软管鼓包或接头滑丝时，按原长度和接口更换。装好后先小开度试水，确认不漏再正常使用。" },
+        { title: "墙面持续潮湿就停", detail: "若关水后墙里仍往外渗，或瓷砖空鼓，不要继续拆墙面五金，先停水并找人检查防水和暗管。" }
+      ],
+      stopIf: ["墙内持续渗水。", "接头锈死拧不动。", "更换垫圈和软管后仍漏。"],
+      related: ["shower-weak", "angle-valve", "pipe-joint-leak"]
+    },
+    {
+      id: "bathtub-slow",
+      title: "浴缸下水慢",
+      category: "bathroom",
+      aliases: ["浴缸堵了", "浴缸排水慢", "泡澡水下不去", "浴缸积水"],
+      difficulty: "简单",
+      minutes: 25,
+      tools: ["手套", "旧牙刷", "小桶"],
+      summary: "先取出排水口滤网和毛发，再看溢水口是否通畅。不要一上来就倒强腐蚀药剂。",
+      safety: ["清理时戴手套。", "刚倒过疏通剂时不要把手伸进排水口。"],
+      diagnose: [
+        "排水口周围能看见头发，先机械清理。",
+        "放水时溢水口冒泡或返味，溢水通道也可能堵了。",
+        "洗手盆和地漏同时变慢，更像公共排水问题。"
+      ],
+      steps: [
+        { title: "停止继续放水", detail: "水位不再上涨后再处理，避免清理时污水溢出。" },
+        { title: "清理排水口", detail: "取出塞子或滤网，用工具勾出毛发和皂垢，再刷洗排水口边缘。" },
+        { title: "检查溢水口", detail: "打开溢水口盖板，清除里面的毛发。盖板密封圈缺失时，放水会从这里漏气或返味。" },
+        { title: "放水试验", detail: "清理后放半缸水再排空。若仍很慢，再考虑存水弯堵塞，不要反复混用多种药剂。" }
+      ],
+      stopIf: ["多个排水口一起变慢。", "拆开检修口后仍完全不通。", "污水已经漫出浴缸。"],
+      related: ["floor-drain", "sink-slow", "toilet-clog"]
+    },
+    {
+      id: "toilet-splash",
+      title: "马桶冲水外溅",
+      category: "bathroom",
+      aliases: ["马桶溅水", "冲水喷出来", "马桶水花大", "坐便溅水"],
+      difficulty: "简单",
+      minutes: 15,
+      tools: ["旧牙刷", "手套"],
+      summary: "外溅常见于冲水孔堵塞、水位过高，或座圈没盖严。先清理，再核对水位。",
+      safety: ["清理冲水孔时戴手套，结束后洗手。", "不要把硬物塞进冲水孔里搅。"],
+      diagnose: [
+        "只有某一侧溅得厉害，查那一侧冲水孔是否被水垢堵住。",
+        "水箱水位高过溢水管，冲水会又猛又乱。",
+        "座圈变形或没放平，水会从缝里溅出。"
+      ],
+      steps: [
+        { title: "清理冲水孔", detail: "掀起座圈，用旧牙刷清理马桶内沿下方一圈小孔。水垢明显时先用白醋湿敷再刷。" },
+        { title: "核对水位", detail: "满水后水面应低于溢水管口。过高就略下调浮子，调完试冲两次。" },
+        { title: "检查座圈", detail: "座圈应平稳贴合。松动时按马桶盖松动的方法紧固，不要让座圈一边翘起。" },
+        { title: "再观察冲刷", detail: "清理后冲一次清水。若仍大股喷出，记录是孔堵、水位还是座圈问题，再决定是否更换配件。" }
+      ],
+      stopIf: ["瓷体已经开裂。", "冲水孔清理后仍严重外溅。"],
+      related: ["toilet-weak-flush", "toilet-running", "toilet-seat-loose"]
+    },
+    {
+      id: "dishwasher-drain",
+      title: "洗碗机不排水或不干净",
+      category: "kitchen",
+      aliases: ["洗碗机积水", "洗碗机洗不干净", "洗碗机底部有水", "洗碗机排水故障"],
+      difficulty: "简单",
+      minutes: 25,
+      tools: ["手套", "软布", "旧牙刷"],
+      summary: "先断电，清理滤网和喷淋臂，再看排水管有没有弯折。不要拆泵体和加热管。",
+      safety: ["清理前断电，并等加热部件冷却。", "不要把手伸进正在运转的洗碗机。"],
+      diagnose: [
+        "底部积水，先查滤网和排水管。",
+        "碗上有残渣，多半是滤网脏了或喷淋臂孔被堵住。",
+        "有焦味、漏电或门关不严，立即停用。"
+      ],
+      steps: [
+        { title: "断电并取出碗篮", detail: "关闭电源，拉出碗篮，把底部积水用杯子舀出，避免清理时溢到地面。" },
+        { title: "清洗滤网", detail: "取出底部滤网，冲掉食物残渣和油垢，刷净后再装回卡到位。" },
+        { title: "清理喷淋臂", detail: "取下喷淋臂，用细签轻轻疏通喷水孔，不要把孔扩大。装回后应能用手轻松拨转。" },
+        { title: "检查排水管", detail: "看排水管是否被橱柜压住或插得过深。清理后空载运行一次排水，确认底部不再积水。" }
+      ],
+      stopIf: ["清理后仍完全不排水。", "机器漏电、冒烟或有焦味。", "需要拆开泵体或加热管才能继续。"],
+      related: ["kitchen-sink-clog", "sink-backflow", "kitchen-pipe-leak"]
+    },
+    {
+      id: "induction-dead",
+      title: "电磁炉不加热",
+      category: "kitchen",
+      aliases: ["电磁炉没反应", "电磁炉不工作", "电磁炉报警", "电磁炉放锅不热"],
+      difficulty: "简单",
+      minutes: 15,
+      tools: ["干布", "适合电磁炉的锅"],
+      summary: "先确认插座、锅具和面板。电磁炉内部有高压电路，外壳打不开。",
+      safety: ["不要拆开电磁炉外壳。", "面板破裂、冒烟或有焦味时立即拔掉插头。", "不要湿手操作。"],
+      diagnose: [
+        "完全没反应，先换一个确认正常的插座测试。",
+        "有提示音但不加热，查锅底是否平整、材质是否适用。",
+        "面板能亮但风扇不转或反复报警，停止使用并送修。"
+      ],
+      steps: [
+        { title: "检查电源", detail: "确认插头牢固。用另一个电器测试这个插座，排除插座本身没电。" },
+        { title: "核对锅具", detail: "换一口平底、能被磁铁吸住的锅。锅底太小、太凹或不是导磁材质时，电磁炉通常不会加热。" },
+        { title: "清洁面板", detail: "断电冷却后，用干布擦掉面板上的水和油。面板有裂纹就不要再开机。" },
+        { title: "停止并送修", detail: "外部条件都正常仍不加热，或一开机就跳闸，不要打开底盖继续查。" }
+      ],
+      stopIf: ["需要打开外壳。", "面板破裂、漏电或有焦味。", "一使用就跳闸。"],
+      related: ["outlet-dead", "rice-cooker", "breaker-trip"]
+    },
+    {
+      id: "purifier-weak",
+      title: "净水器出水变小",
+      category: "kitchen",
+      aliases: ["净水器不出水", "净水机水流小", "净水器没水", "滤芯该换了"],
+      difficulty: "简单",
+      minutes: 20,
+      tools: ["毛巾", "水桶"],
+      summary: "出水变小，先查进水阀、前置滤芯和是否到了更换周期。不要拆电路板和压力桶内部。",
+      safety: ["换滤芯前先关闭进水阀。", "滤芯接口漏水时先停水，不要带压硬拧。"],
+      diagnose: [
+        "全屋水都小，先查总阀和市政供水，不一定是净水器。",
+        "只有净水出水小，优先看滤芯是否堵塞或到期。",
+        "机器一直排水或接口滴水，先关进水再检查接头。"
+      ],
+      steps: [
+        { title: "确认进水已打开", detail: "看净水器进水阀和厨下角阀是否开到位。软管打折也会让出水突然变小。" },
+        { title: "检查滤芯周期", detail: "按说明书核对该换的滤芯。到期或出水明显变慢时，按机型更换对应滤芯，不要混用接口。" },
+        { title: "更换后冲洗", detail: "新滤芯装好后按说明书放水冲洗，直到出水清澈。冲洗时用桶接水，避免橱柜积水。" },
+        { title: "观察接头", detail: "开水后看滤瓶和快接头是否渗水。轻微渗水先关阀，重新插紧或更换密封圈。" }
+      ],
+      stopIf: ["橱柜已经积水。", "更换滤芯后仍完全不出水。", "机器漏电或需要拆开电路部分。"],
+      related: ["kitchen-pipe-leak", "angle-valve", "faucet-drip"]
+    },
+    {
+      id: "cabinet-door",
+      title: "橱柜门关不严",
+      category: "kitchen",
+      aliases: ["柜门歪了", "橱柜门下垂", "柜门关不上", "铰链松了"],
+      difficulty: "简单",
+      minutes: 20,
+      tools: ["螺丝刀"],
+      summary: "多数是铰链螺丝松了或铰链没调正。先紧固，再微调上下和进出。",
+      safety: ["调节时托住柜门，避免铰链突然脱开砸到脚。", "不要把已经滑丝的螺丝继续硬拧。"],
+      diagnose: [
+        "柜门一边下垂，先看该侧铰链螺丝是否松动。",
+        "门能关上但缝不均匀，用铰链上的调节螺丝微调。",
+        "柜体受潮变形时，只调铰链往往关不严。"
+      ],
+      steps: [
+        { title: "紧固铰链", detail: "打开柜门，把铰链和底座上松动的螺丝重新拧紧。两边都要检查，不要只拧一颗。" },
+        { title: "托住柜门调节", detail: "按铰链上的标记微调上下、左右和前后。每次只转一点，关上门看缝隙是否均匀。" },
+        { title: "检查阻尼和门吸", detail: "带缓冲的铰链若突然弹开或关不上，看阻尼件是否脱落。门吸或磁碰歪了也会让门弹开。" },
+        { title: "滑丝就更换", detail: "螺丝孔已经空转时，不要继续加大螺丝硬撑。可更换铰链，或按家具说明修补安装孔。" }
+      ],
+      stopIf: ["柜体板材已经开裂或腐烂。", "柜门有掉落风险。", "调节后仍严重歪斜。"],
+      related: ["door-hinge", "drawer-stuck", "wall-anchor"]
+    },
+    {
+      id: "ac-not-hot",
+      title: "空调不制热",
+      category: "appliance",
+      aliases: ["空调不热", "空调只吹冷风", "冬天空调不暖", "空调制热差"],
+      difficulty: "简单",
+      minutes: 20,
+      tools: ["软毛刷"],
+      summary: "先确认制热模式、滤网和室外机。化霜时短暂停热是正常的，不要自行补氟。",
+      safety: ["清洗室内机前先断电。", "不要攀爬外墙处理室外机。", "不要打开制冷管路。"],
+      diagnose: [
+        "遥控器还在制冷或送风，就不会按制热运行。",
+        "刚开机先吹一会儿冷风，有的机型要等换热器热起来。",
+        "室外机结霜后进入化霜，出风会暂时变凉，化霜结束后应恢复。"
+      ],
+      steps: [
+        { title: "核对模式和温度", detail: "调到制热，设定温度高于室温。等待几分钟，不要因为刚开机风不热就反复开关。" },
+        { title: "清洗滤网", detail: "断电后取下滤网冲洗晾干。滤网堵了，制热时风量和热量都会下降。" },
+        { title: "观察室外机", detail: "制热时室外机应运转。若长时间不化霜、结成厚冰，或完全不启动，记录现象后报修。" },
+        { title: "仍不热就停手", detail: "模式、滤网都正常却一直不热，不要自行补充制冷剂，也不要拆室内机外壳。" }
+      ],
+      stopIf: ["漏电保护跳闸。", "室外机结厚冰且不化霜。", "清洗滤网后仍完全不制热。"],
+      related: ["ac-not-cold", "ac-smell", "breaker-trip"]
+    },
+    {
+      id: "ac-smell",
+      title: "空调吹出异味",
+      category: "appliance",
+      aliases: ["空调有霉味", "空调一开就臭", "空调酸味", "空调吹出来难闻"],
+      difficulty: "简单",
+      minutes: 25,
+      tools: ["软毛刷", "软布"],
+      summary: "霉味多半来自潮湿的滤网和出风口。先断电清洗，不要往室内机里喷不明药剂。",
+      safety: ["清洗前断电。", "不要用水直接冲洗电路和电机。", "有焦糊味时立即关机，不要继续闻着异味使用。"],
+      diagnose: [
+        "开机前几分钟有霉味，优先清洗滤网和出风口表面。",
+        "伴随漏水或墙面潮湿，先按空调漏水处理。",
+        "焦糊味、塑料味不是普通霉味，应立即停用。"
+      ],
+      steps: [
+        { title: "先分辨气味", detail: "霉味、潮味可以先清洁。焦味、电线味或燃气味要马上关机，并按安全须知处理。" },
+        { title: "清洗滤网", detail: "取下滤网，用清水冲洗并完全晾干。潮湿滤网装回去，异味很快会再出现。" },
+        { title: "擦拭出风口", detail: "断电后擦掉出风口和导风板上的灰尘。能看见的霉斑只做表面清洁，不要拆开蒸发器。" },
+        { title: "通风干燥", detail: "清洁后开窗，或用送风模式吹一段时间。若仍有明显霉味，再联系清洗或检修，不要自行拆机。" }
+      ],
+      stopIf: ["有焦糊味或冒烟。", "室内机持续漏水。", "清洁并干燥后仍有强烈异味。"],
+      related: ["ac-not-cold", "ac-leak", "ac-not-hot"]
+    },
+    {
+      id: "fridge-door",
+      title: "冰箱门关不严",
+      category: "appliance",
+      aliases: ["冰箱门关不上", "冰箱门封不严", "冰箱漏冷", "冷藏门弹开"],
+      difficulty: "简单",
+      minutes: 20,
+      tools: ["软布", "一张纸"],
+      summary: "门关不严会让冰箱不停运转、结霜或不够冷。先清理门封，再看食物是否挡住。",
+      safety: ["清洁门封前不必拆门。", "不要用刀具刮门封，以免割裂密封条。"],
+      diagnose: [
+        "门缝能轻松抽出纸条，说明这一段门封不严。",
+        "门自己弹开，查是否放不平，或门架上的物品顶住了。",
+        "门封发硬、开裂或脱落，需要更换同型号门封。"
+      ],
+      steps: [
+        { title: "清空门边障碍", detail: "把门架上过高的瓶子和抽屉推到位，确认没有包装袋夹在门缝里。" },
+        { title: "清洁门封", detail: "用软布蘸温水擦净门封和门框上的汁水和霉斑，擦干后再关门。" },
+        { title: "检查冰箱是否放平", detail: "冰箱明显前倾或晃动时，按说明书调节底脚，让门能靠自重轻轻吸合。" },
+        { title: "再做纸条测试", detail: "关门后沿门缝抽纸，应有明显阻力。仍关不严时，记录是门封老化还是门体变形，再报修或更换门封。" }
+      ],
+      stopIf: ["门体已经变形关不上。", "门封脱落后冷气大量外泄。", "同时出现不制冷或插座发热。"],
+      related: ["fridge-not-cold", "fridge-frost", "fridge-noise"]
+    },
+    {
+      id: "fridge-noise",
+      title: "冰箱噪音变大",
+      category: "appliance",
+      aliases: ["冰箱很响", "冰箱嗡嗡响", "冰箱异响", "冰箱震动声音大"],
+      difficulty: "简单",
+      minutes: 15,
+      tools: [],
+      summary: "轻微流水声和压缩机启动声通常正常。突然变响，先看摆放、后背和内部物品。",
+      safety: ["挪动冰箱前先断电，并固定好门。", "不要拆开后盖去拧压缩机。"],
+      diagnose: [
+        "新出现的撞击声，先看冰箱是否靠墙或没放平。",
+        "瓶子互相碰撞，开门后把物品放稳即可。",
+        "金属摩擦声、连续敲击或焦味，停止使用并报修。"
+      ],
+      steps: [
+        { title: "分辨声音", detail: "偶尔的流水声、咔哒声多半是正常运行。持续变大的嗡嗡声或撞击声再继续查。" },
+        { title: "检查摆放", detail: "冰箱应放平，后背和两侧留出空隙。机身靠墙或压到管路时，震动会被放大。" },
+        { title: "固定内部物品", detail: "把容易晃动的瓶罐放稳。抽屉没推到位时，关门后也可能发出碰撞声。" },
+        { title: "异常声响就停手", detail: "清理摆放后仍有摩擦、敲击，或伴随不制冷、焦味，不要打开后盖继续拆。" }
+      ],
+      stopIf: ["有焦糊味或插座发热。", "噪音同时伴随不制冷。", "需要打开后盖才能继续检查。"],
+      related: ["fridge-not-cold", "fridge-door", "fridge-frost"]
+    },
+    {
+      id: "washer-shake",
+      title: "洗衣机震动或异响",
+      category: "appliance",
+      aliases: ["洗衣机乱跳", "洗衣机噪音大", "脱水时洗衣机晃", "洗衣机咚咚响"],
+      difficulty: "简单",
+      minutes: 20,
+      tools: [],
+      summary: "脱水时轻微震动常见。剧烈跳动，先看机器是否放平、运输螺栓是否拆除、衣物是否偏在一边。",
+      safety: ["调整底脚前先断电。", "滚筒转动时不要强行开门或伸手进去。"],
+      diagnose: [
+        "新机器第一次脱水就猛烈跳动，查背面运输螺栓是否还没拆。",
+        "只有某一桶衣服时乱跳，多半是衣物缠成一团偏载。",
+        "机器放在空鼓地板或垫得不平，震动会被放大。"
+      ],
+      steps: [
+        { title: "暂停并断电", detail: "先停止程序。等滚筒完全停稳后再开门，不要在高速转动时处理。" },
+        { title: "重新摆放衣物", detail: "把缠在一起的衣物抖开，大件和小件搭配放，避免全部堆在一侧。" },
+        { title: "检查水平和底脚", detail: "看机身是否晃动。按说明书调节底脚，让四个脚都落实。新机还要确认运输螺栓已经拆除并收好。" },
+        { title: "再试一次脱水", detail: "放平并重新摆衣后，再运行脱水。若仍撞击外壳或有金属摩擦声，停止使用并报修。" }
+      ],
+      stopIf: ["机器移位或撞到旁边物品。", "有焦味、漏电或漏水。", "放平后仍有持续金属撞击声。"],
+      related: ["washer-no-spin", "washer-no-drain", "washer-leak"]
+    },
+    {
+      id: "washer-no-fill",
+      title: "洗衣机不进水",
+      category: "appliance",
+      aliases: ["洗衣机不上水", "洗衣机没水进来", "洗衣机进水慢", "洗衣机水龙头没开"],
+      difficulty: "简单",
+      minutes: 15,
+      tools: ["旧牙刷", "毛巾"],
+      summary: "先确认水龙头、进水管和滤网。不要拆进水阀内部线圈。",
+      safety: ["清理进水滤网前先关闭水龙头并断电。", "水管接头漏水时先关水。"],
+      diagnose: [
+        "水龙头没开或开得很小，机器会报进水故障。",
+        "进水管打折，或接口滤网被砂粒堵住，进水会很慢。",
+        "停水或全屋水压很低时，洗衣机也会进水失败。"
+      ],
+      steps: [
+        { title: "打开水龙头", detail: "确认洗衣机专用水龙头已打开，并且家里没有停水。可先接一盆水，看水压是否正常。" },
+        { title: "检查进水管", detail: "把进水管拉直，确认没有被机身压住。接头应拧紧，但不要拧裂塑料螺母。" },
+        { title: "清洗进水滤网", detail: "关闭水龙头，拆下进水管，取出接口里的小滤网，刷掉砂粒后再装回。" },
+        { title: "重新启动", detail: "装好后开水，确认接头不漏，再重新选择洗衣程序。若仍不进水，记录故障提示后报修。" }
+      ],
+      stopIf: ["进水管破裂喷水。", "清理滤网后仍完全不进水。", "机器漏电或有焦味。"],
+      related: ["washer-no-drain", "washer-leak", "angle-valve"]
+    },
+    {
+      id: "fan-dead",
+      title: "电风扇不转",
+      category: "appliance",
+      aliases: ["风扇不转", "电风扇没风", "落地扇不摇头", "风扇通电不转"],
+      difficulty: "简单",
+      minutes: 15,
+      tools: ["干布"],
+      summary: "先查插座、开关和扇叶是否被卡住。不要拆开电机外壳。",
+      safety: ["清洁或拨动扇叶前先拔掉插头。", "网罩缺失或扇叶破裂时不要继续使用。", "不要湿手插拔。"],
+      diagnose: [
+        "完全没反应，先换插座测试。",
+        "电机有嗡嗡声但扇叶不转，可能是扇叶被网罩卡住，或转轴阻力太大。",
+        "能转但不摇头，先看摇头开关和后面的离合钮，不要拆齿轮箱。"
+      ],
+      steps: [
+        { title: "检查电源和开关", detail: "确认插头牢固，风速档已经打开。用另一个电器测试插座。" },
+        { title: "查看扇叶是否卡住", detail: "拔掉插头后，看网罩是否变形卡住扇叶。轻轻拨动扇叶，应能顺畅转动。" },
+        { title: "清洁表面灰尘", detail: "用干布擦掉网罩和扇叶上的厚灰。不要把水倒进电机后盖。" },
+        { title: "仍不转就停用", detail: "电源正常、扇叶也不卡，但通电仍不转或有焦味，停止使用，不要打开电机外壳。" }
+      ],
+      stopIf: ["有焦糊味或冒烟。", "扇叶破裂或网罩缺失。", "外壳带电。"],
+      related: ["outlet-dead", "breaker-trip"]
+    },
+    {
+      id: "switch-dead",
+      title: "开关按下灯不亮",
+      category: "electric",
+      aliases: ["开关没反应", "灯开关坏了", "按开关灯不亮", "墙壁开关失灵"],
+      difficulty: "简单",
+      minutes: 10,
+      tools: [],
+      summary: "先换灯泡，再看是不是整路没电。墙壁开关内部不要自己拆。",
+      safety: ["不要拆开开关面板。", "开关冒火花、发热或有焦味时，关闭对应回路并找电工。", "不要湿手按开关。"],
+      diagnose: [
+        "换上确认正常的灯泡仍不亮，再查开关和回路。",
+        "同一开关控制的几盏灯都不亮，问题更可能在开关或线路。",
+        "开关松动、按下去没声音或面板发烫，停止使用。"
+      ],
+      steps: [
+        { title: "先换灯泡", detail: "按灯不亮的方法，换一个确认正常的同规格灯泡，排除灯泡本身损坏。" },
+        { title: "查看是否整路没电", detail: "如果这一路其他灯和插座也没电，按跳闸指南查看配电箱，不要打开箱盖。" },
+        { title: "观察开关外观", detail: "只看面板是否松脱、发黑或有焦痕。不要撬开面板去拨里面的线。" },
+        { title: "交给电工", detail: "灯泡和回路都正常，但开关仍不能控制灯，停止继续使用这个开关，联系电工更换。" }
+      ],
+      stopIf: ["开关冒火花或发热。", "面板破裂露出内部。", "需要拆开开关才能继续。"],
+      related: ["light-dead", "light-flicker", "breaker-trip"]
+    },
+    {
+      id: "screen-loose",
+      title: "纱窗松脱",
+      category: "home",
+      aliases: ["纱窗掉了", "纱窗关不严", "纱窗滑轨脱落", "窗纱破了"],
+      difficulty: "简单",
+      minutes: 20,
+      tools: ["螺丝刀", "软布"],
+      summary: "先看纱窗是否脱轨、边框螺丝是否松了。高层处理纱窗时不要把身体探出窗外。",
+      safety: ["高层不要探身出窗。", "纱窗框变形或玻璃旁边作业时，先确认窗扇已经锁住。"],
+      diagnose: [
+        "纱窗一边掉下来，多半是滑轮脱轨或边框螺丝松了。",
+        "推拉发涩，先清轨道里的灰砂。",
+        "纱网大面积破洞，修补不如更换整扇或整网。"
+      ],
+      steps: [
+        { title: "把纱窗放回轨道", detail: "双手托住纱窗，先放进上轨或下轨，再轻轻推入另一侧。不要单手提着一角硬塞。" },
+        { title: "紧固边框", detail: "检查四角和滑轮附近的螺丝，松了就重新拧紧。滑轮损坏时按原规格更换。" },
+        { title: "清理轨道", detail: "用软布清掉轨道里的灰砂。推拉仍发涩时，可少量使用适合门窗的润滑，不要灌食用油。" },
+        { title: "破损严重就更换", detail: "纱网大片破损或边框已经扭弯时，更换纱窗比反复粘补更稳妥。" }
+      ],
+      stopIf: ["需要探身到窗外才能装回。", "窗框已经松动。", "纱窗有坠落到楼下的风险。"],
+      related: ["window-stuck", "door-hinge"]
+    },
+    {
+      id: "curtain-stuck",
+      title: "窗帘拉不动",
+      category: "home",
+      aliases: ["窗帘卡住", "窗帘轨道卡了", "罗马杆拉不动", "窗帘滑轮掉了"],
+      difficulty: "简单",
+      minutes: 15,
+      tools: ["软布", "梯子"],
+      summary: "先看挂钩是否脱轨、轨道里有没有卡住的布边。梯子要放稳。",
+      safety: ["登高前把梯子放稳，不要站在椅子扶手上。", "不要用力猛拉已经卡住的窗帘，以免轨道脱落。"],
+      diagnose: [
+        "只有一段拉不动，查那一段挂钩或滑轮是否脱出。",
+        "整条都很沉，可能是轨道积灰或窗帘挂钩挂反了。",
+        "轨道一端下垂，先看支架螺丝是否松动。"
+      ],
+      steps: [
+        { title: "停止猛拉", detail: "卡住时先停手，找到卡住的位置，避免把挂钩或轨道拉断。" },
+        { title: "把挂钩放回轨道", detail: "将脱出的挂钩或滑轮重新放进轨道缺口。缺了挂钩就补上同规格配件。" },
+        { title: "清理轨道", detail: "用软布擦掉轨道里的灰。布边夹进缝里时，先把布取出来再拉动。" },
+        { title: "紧固支架", detail: "轨道支架松动时重新拧紧。墙孔已经空转时，按墙面挂不住的方法处理，不要继续挂着重窗帘。" }
+      ],
+      stopIf: ["轨道有脱落砸人的风险。", "需要在不稳的高处作业。", "支架孔已经松脱。"],
+      related: ["wall-anchor", "window-stuck"]
+    },
+    {
+      id: "floor-squeak",
+      title: "地板踩上去响",
+      category: "home",
+      aliases: ["木地板响", "地板咯吱", "走路地板叫", "地板松了"],
+      difficulty: "中等",
+      minutes: 25,
+      tools: ["手电筒"],
+      summary: "先找出是哪一块在响，再看是家具压迫、板缝摩擦，还是地板已经受潮起拱。不要盲目撬开大面积地板。",
+      safety: ["不要在受潮鼓起的地板上继续注胶或钉钉。", "撬板前确认下面没有地暖和管线。"],
+      diagnose: [
+        "只有家具腿附近响，先挪开家具，看是不是局部受压。",
+        "固定的一两块板在响，可能是板缝摩擦或卡扣松了。",
+        "大面积起拱、发黑或踩上去发软，更像受潮，不要只做表面消音。"
+      ],
+      steps: [
+        { title: "定位响声", detail: "慢慢踩过去，记下是哪一块、哪个方向发响。先搬走附近家具，排除桌椅本身在响。" },
+        { title: "清理板缝", detail: "扫掉板缝里的砂粒。砂粒摩擦也会发出响声，清理后往往能减轻。" },
+        { title: "观察是否受潮", detail: "看响的位置附近有没有潮湿、起拱或霉斑。有水渍时先找漏水源，不要先打胶封住。" },
+        { title: "局部松动再报修", detail: "确认干燥且只是局部卡扣松动时，再考虑按地板类型做局部固定。大面积松动或地暖地面，交给专业人员。" }
+      ],
+      stopIf: ["地板已经起拱或发软。", "附近有漏水或霉味。", "不确定下面是否有地暖或管线。"],
+      related: ["wall-mold", "cabinet-door"]
+    },
+    {
+      id: "wall-mold",
+      title: "墙面发霉返潮",
+      category: "home",
+      aliases: ["墙发霉", "墙面潮湿", "墙角长霉", "卫生间墙霉"],
+      difficulty: "简单",
+      minutes: 30,
+      tools: ["手套", "口罩", "软布"],
+      summary: "发霉通常是长期潮湿。先找水源和通风，再清理表面霉斑。不要把霉斑直接刷漆盖住。",
+      safety: ["清理时戴手套和口罩，并打开窗户。", "不要把含氯清洁剂和酸性清洁剂混用。", "墙面持续渗水时不要只做表面除霉。"],
+      diagnose: [
+        "卫生间或窗边局部发霉，先看是否长期不通风、有冷凝水。",
+        "霉斑下方墙面潮湿或掉皮，要先找漏水。",
+        "外墙渗进来的潮气，只擦表面会反复出现。"
+      ],
+      steps: [
+        { title: "先找潮湿来源", detail: "看附近有没有漏水、窗边冷凝、空调滴水或家具紧贴外墙。水源不停，除霉只会暂时好看。" },
+        { title: "通风并擦干", detail: "打开门窗，擦掉墙面和窗台的水。家具离开外墙一点，让空气能流通。" },
+        { title: "清理表面霉斑", detail: "戴好防护后，用适合墙面的清洁方法擦掉表面霉斑，再让墙面彻底干燥。不要把不同清洁剂混在一起。" },
+        { title: "反复出现就停手", detail: "干燥通风后仍很快返潮，或墙皮大片脱落，先查漏水和防水，不要急着重新刷漆。" }
+      ],
+      stopIf: ["墙面持续渗水或空鼓。", "霉变面积很大并伴随霉味影响居住。", "怀疑是外墙或楼上漏水。"],
+      related: ["ac-leak", "floor-drain", "shower-hose-leak"]
+    },
+    {
+      id: "smart-lock-battery",
+      title: "智能锁没电或没反应",
+      category: "home",
+      aliases: ["指纹锁没电", "智能门锁打不开", "电子锁没反应", "门锁没电了"],
+      difficulty: "简单",
+      minutes: 15,
+      tools: ["同型号电池"],
+      summary: "先换电池，再用机械钥匙或应急供电口开门。不要拆锁体内部电路。",
+      safety: ["被反锁在门外时，优先用备用钥匙或联系开锁，不要撬锁。", "不要给智能锁灌油或强行掰把手。"],
+      diagnose: [
+        "屏幕不亮、指纹没反应，先换电池。",
+        "提示电量低但仍能开门时，尽快更换，避免彻底没电。",
+        "换电池后仍没反应，查电池仓是否接触不良，不要拆锁体。"
+      ],
+      steps: [
+        { title: "使用应急开门", detail: "按说明书使用机械钥匙，或用应急供电口临时供电后再开门。具体位置以自家锁为准。" },
+        { title: "更换电池", detail: "打开电池仓，按正负极换上同型号电池。混用新旧电池容易再次没电。" },
+        { title: "检查电池仓", detail: "看弹片是否压紧、仓盖是否卡到位。有漏液时先取出电池，擦净后再换新电池。" },
+        { title: "仍没反应就停手", detail: "新电池装好后仍无法唤醒，或锁舌卡住，停止拆锁，联系售后或专业开锁。" }
+      ],
+      stopIf: ["人被反锁且应急方式无效。", "锁体进水或面板破裂。", "更换电池后仍完全没反应。"],
+      related: ["lock-stuck", "door-hinge"]
     }
   ],
   strategies: [
@@ -992,7 +1476,7 @@ window.REPAIR_DATA = {
         "水位正常、皮塞也密封，但进水声不停，再考虑更换进水阀。"
       ],
       avoid: ["陶瓷水箱盖很重，不要单手掀开后磕到洗手盆。", "角阀锈死拧不动时不要硬拧。"],
-      guides: ["toilet-running", "toilet-weak-flush", "toilet-button", "toilet-tank-leak"]
+      guides: ["toilet-running", "toilet-weak-flush", "toilet-button", "toilet-tank-leak", "toilet-splash"]
     },
     {
       id: "leak",
@@ -1006,7 +1490,7 @@ window.REPAIR_DATA = {
         "修好后缓慢开水，再观察十分钟，确认没有新的湿痕。"
       ],
       avoid: ["不要在积水未清时继续给附近插座通电。", "不要把所有漏水都当成同一个接头问题。"],
-      guides: ["toilet-base-leak", "toilet-tank-leak", "kitchen-pipe-leak", "pipe-joint-leak", "angle-valve", "washer-leak"]
+      guides: ["toilet-base-leak", "toilet-tank-leak", "kitchen-pipe-leak", "pipe-joint-leak", "angle-valve", "washer-leak", "shower-hose-leak"]
     },
     {
       id: "clog",
@@ -1020,7 +1504,7 @@ window.REPAIR_DATA = {
         "疏通后先小流量试水，确认能排走再恢复正常使用。"
       ],
       avoid: ["不要把洁厕灵和管道疏通剂混用。", "刚倒过药剂时不要拆开存水弯。"],
-      guides: ["toilet-clog", "sink-slow", "kitchen-sink-clog", "floor-drain", "sink-backflow"]
+      guides: ["toilet-clog", "sink-slow", "kitchen-sink-clog", "floor-drain", "sink-backflow", "bathtub-slow", "dishwasher-drain"]
     },
     {
       id: "power",
@@ -1034,7 +1518,7 @@ window.REPAIR_DATA = {
         "反复跳闸、发热或有焦味时，保持断开并找电工。"
       ],
       avoid: ["不要用铜丝代替保险丝。", "不要湿手操作开关，也不要拆插座面板。"],
-      guides: ["breaker-trip", "outlet-dead", "light-dead", "light-flicker"]
+      guides: ["breaker-trip", "outlet-dead", "light-dead", "light-flicker", "switch-dead"]
     },
     {
       id: "cold",
@@ -1048,7 +1532,7 @@ window.REPAIR_DATA = {
         "外部条件正常后仍不制冷，停止拆机，记录现象后报修。"
       ],
       avoid: ["不要自行补充制冷剂。", "不要打开空调或冰箱的封闭管路。"],
-      guides: ["fridge-not-cold", "fridge-frost", "ac-not-cold", "ac-leak"]
+      guides: ["fridge-not-cold", "fridge-frost", "fridge-door", "ac-not-cold", "ac-leak"]
     },
     {
       id: "gas",
@@ -1104,7 +1588,7 @@ window.REPAIR_DATA = {
         "漏水先看进水管、排水管和过滤器盖是否拧紧，再查门封。"
       ],
       avoid: ["滚筒转动时不要强行开门。", "漏水进入插座或有焦味时立即停用。"],
-      guides: ["washer-no-drain", "washer-no-spin", "washer-leak"]
+      guides: ["washer-no-drain", "washer-no-spin", "washer-leak", "washer-no-fill", "washer-shake"]
     },
     {
       id: "door",
@@ -1118,7 +1602,7 @@ window.REPAIR_DATA = {
         "玻璃破裂、窗扇有坠落风险，或人被反锁且无法开门时停止硬撬。"
       ],
       avoid: ["不要往锁孔灌食用油。", "高层擦窗不要把身体探出窗外。"],
-      guides: ["lock-stuck", "door-hinge", "window-stuck", "drawer-stuck"]
+      guides: ["lock-stuck", "door-hinge", "window-stuck", "drawer-stuck", "screen-loose", "curtain-stuck", "cabinet-door", "smart-lock-battery"]
     },
     {
       id: "start",
@@ -1132,7 +1616,7 @@ window.REPAIR_DATA = {
         "微波炉不加热、有焦味或需要打开外壳时，停止并送修。"
       ],
       avoid: ["不要拆微波炉外壳。", "不要湿手插拔插头。"],
-      guides: ["microwave-dead", "rice-cooker", "kettle", "tv-no-picture", "outlet-dead"]
+      guides: ["microwave-dead", "rice-cooker", "kettle", "tv-no-picture", "outlet-dead", "induction-dead", "fan-dead"]
     },
     {
       id: "weak",
@@ -1146,7 +1630,7 @@ window.REPAIR_DATA = {
         "清理后仍明显无力，或伴随焦味、异响，停止使用。"
       ],
       avoid: ["不要用水直接冲洗油烟机电机。", "水洗滤芯后必须完全干燥才能装回。"],
-      guides: ["shower-weak", "hood-weak", "vacuum-weak"]
+      guides: ["shower-weak", "hood-weak", "vacuum-weak", "purifier-weak"]
     },
     {
       id: "loose",
@@ -1160,7 +1644,63 @@ window.REPAIR_DATA = {
         "瓷体开裂、膨胀螺丝空转，或要挂可能砸伤人的重物时停止。"
       ],
       avoid: ["不要把马桶螺栓拧到瓷体发出脆响。", "钻孔前确认墙内没有电线和水管。"],
-      guides: ["toilet-seat-loose", "wall-anchor", "door-hinge"]
+      guides: ["toilet-seat-loose", "wall-anchor", "door-hinge", "cabinet-door", "floor-squeak"]
+    },
+    {
+      id: "heat",
+      title: "不制热或没有热水",
+      when: "空调冬天不暖，或热水器出不来热水。",
+      aliases: ["不制热", "空调不热", "没有热水", "热水器不热"],
+      order: [
+        "先确认模式、温度和电源，排除还停在制冷或送风。",
+        "空调先洗滤网，并看室外机是否运转、是否正在化霜。",
+        "热水器先看电源或燃气、进出水阀和设定温度。",
+        "外部条件正常后仍不热，停止拆机，记录现象后报修。"
+      ],
+      avoid: ["不要自行补充制冷剂。", "不要拆燃气热水器内部和空调管路。"],
+      guides: ["ac-not-hot", "heater-no-hot", "ac-not-cold"]
+    },
+    {
+      id: "smell",
+      title: "有异味",
+      when: "空调一开有霉味，地漏反味，或墙面返潮发霉。",
+      aliases: ["异味", "霉味", "反味", "空调臭", "墙发霉"],
+      order: [
+        "先分清是霉味、反味，还是焦味和燃气味。后两种立即停手。",
+        "空调霉味先断电清洗滤网，并让出风口干燥。",
+        "地漏反味先补水封，再清理毛发和防臭芯。",
+        "墙面发霉先找漏水和通风，不要直接刷漆盖住。"
+      ],
+      avoid: ["不要把含氯清洁剂和酸性清洁剂混用。", "有焦味或燃气味时不要继续闻着异味使用。"],
+      guides: ["ac-smell", "floor-drain", "wall-mold", "ac-leak"]
+    },
+    {
+      id: "noise",
+      title: "异响或震动",
+      when: "冰箱突然变响，洗衣机脱水乱跳，或门窗开合有异响。",
+      aliases: ["异响", "噪音大", "震动", "冰箱很响", "洗衣机乱跳"],
+      order: [
+        "先分清是正常运行声，还是突然出现的撞击、摩擦声。",
+        "冰箱先看是否放平、靠墙，以及内部瓶罐是否碰撞。",
+        "洗衣机先断电，再检查衣物是否偏载、底脚是否落实。",
+        "伴随焦味、漏电、不制冷或金属撞击时停止使用。"
+      ],
+      avoid: ["不要拆开冰箱后盖或洗衣机外壳去拧电机。", "滚筒转动时不要强行开门。"],
+      guides: ["fridge-noise", "washer-shake", "door-hinge", "floor-squeak"]
+    },
+    {
+      id: "damp",
+      title: "返潮发霉",
+      when: "墙角长霉、卫生间返潮，或空调漏水后墙面潮湿。",
+      aliases: ["返潮", "发霉", "墙潮湿", "墙角长霉"],
+      order: [
+        "先找潮湿来源：漏水、冷凝、通风不足，或空调排水不畅。",
+        "擦干并开窗通风，家具离开外墙。",
+        "表面霉斑可以清理，但墙面要彻底干燥。",
+        "持续渗水、空鼓或大面积返潮时，停止只做表面处理。"
+      ],
+      avoid: ["不要把霉斑直接刷漆盖住。", "不要在未查明漏水时反复刮墙。"],
+      guides: ["wall-mold", "ac-leak", "shower-hose-leak", "floor-drain"]
     }
   ],
   triage: [
@@ -1172,11 +1712,13 @@ window.REPAIR_DATA = {
         { label: "漏水或一直滴", next: "leak" },
         { label: "下水慢、堵住或返水", next: "clog" },
         { label: "没电、跳闸或灯不亮", next: "power" },
-        { label: "不制冷、结霜或没有热水", next: "temp" },
+        { label: "不制冷、不制热或没有热水", next: "temp" },
         { label: "有燃气味或灶具异常", href: "#/p/gas" },
         { label: "出水或吸力变小", href: "#/p/weak" },
         { label: "松动、卡住或挂不住", next: "loose" },
         { label: "家电没反应", href: "#/p/start" },
+        { label: "有异味、返潮或发霉", next: "smell" },
+        { label: "异响或震动", href: "#/p/noise" },
         { label: "有焦味、冒烟或漏电", href: "#/p/stop" }
       ]
     },
@@ -1190,6 +1732,7 @@ window.REPAIR_DATA = {
         { label: "水龙头或台面下方", href: "#/p/drip" },
         { label: "橱柜里的水管", href: "#/g/kitchen-pipe-leak" },
         { label: "洗衣机周围", href: "#/g/washer-leak" },
+        { label: "花洒软管或淋浴漏水", href: "#/g/shower-hose-leak" },
         { label: "空调室内机滴水", href: "#/g/ac-leak" },
         { label: "说不清位置", href: "#/p/leak" }
       ]
@@ -1204,6 +1747,8 @@ window.REPAIR_DATA = {
         { label: "洗菜盆下水慢", href: "#/g/kitchen-sink-clog" },
         { label: "洗菜盆返水", href: "#/g/sink-backflow" },
         { label: "地漏", href: "#/g/floor-drain" },
+        { label: "浴缸下水慢", href: "#/g/bathtub-slow" },
+        { label: "洗碗机不排水", href: "#/g/dishwasher-drain" },
         { label: "洗衣机不排水", href: "#/g/washer-no-drain" },
         { label: "好几个口一起慢", href: "#/p/clog" }
       ]
@@ -1217,6 +1762,7 @@ window.REPAIR_DATA = {
         { label: "只有一个插座", href: "#/g/outlet-dead" },
         { label: "只有一盏灯", href: "#/g/light-dead" },
         { label: "灯闪或不稳", href: "#/g/light-flicker" },
+        { label: "开关按下灯不亮", href: "#/g/switch-dead" },
         { label: "反复跳闸或有焦味", href: "#/p/stop" }
       ]
     },
@@ -1227,9 +1773,12 @@ window.REPAIR_DATA = {
       choices: [
         { label: "冰箱不够冷", href: "#/g/fridge-not-cold" },
         { label: "冰箱结霜严重", href: "#/g/fridge-frost" },
+        { label: "冰箱门关不严", href: "#/g/fridge-door" },
         { label: "空调不凉", href: "#/g/ac-not-cold" },
+        { label: "空调不制热", href: "#/g/ac-not-hot" },
         { label: "热水器不出热水", href: "#/g/heater-no-hot" },
-        { label: "先按制冷方略看", href: "#/p/cold" }
+        { label: "先按制冷方略看", href: "#/p/cold" },
+        { label: "先按制热方略看", href: "#/p/heat" }
       ]
     },
     {
@@ -1242,7 +1791,24 @@ window.REPAIR_DATA = {
         { label: "门关不上或合页响", href: "#/g/door-hinge" },
         { label: "窗户推不动", href: "#/g/window-stuck" },
         { label: "抽屉卡住", href: "#/g/drawer-stuck" },
-        { label: "墙上挂不住", href: "#/g/wall-anchor" }
+        { label: "墙上挂不住", href: "#/g/wall-anchor" },
+        { label: "橱柜门关不严", href: "#/g/cabinet-door" },
+        { label: "纱窗松脱", href: "#/g/screen-loose" },
+        { label: "窗帘拉不动", href: "#/g/curtain-stuck" },
+        { label: "智能锁没电", href: "#/g/smart-lock-battery" }
+      ]
+    },
+    {
+      id: "smell",
+      title: "更像哪一种异味或返潮？",
+      hint: "焦味和燃气味不要在这里继续选。",
+      choices: [
+        { label: "空调有霉味", href: "#/g/ac-smell" },
+        { label: "地漏反味", href: "#/g/floor-drain" },
+        { label: "墙面发霉返潮", href: "#/g/wall-mold" },
+        { label: "空调漏水后潮湿", href: "#/g/ac-leak" },
+        { label: "先按异味方略看", href: "#/p/smell" },
+        { label: "先按返潮方略看", href: "#/p/damp" }
       ]
     }
   ]

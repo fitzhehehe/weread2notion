@@ -1,0 +1,22 @@
+<view class="page {{large ? 'large' : ''}}">
+  <text class="title">方略</text>
+  <text class="lede">先按顺序判断，再打开对应指南。方略只写排查次序，具体动手步骤在指南里。</text>
+  <text class="search-label">筛选方略，例如“漏水”</text>
+  <view class="search-row">
+    <input class="search-input" value="{{query}}" confirm-type="search" placeholder="漏水" bindinput="onQuery" bindconfirm="onFilter" />
+    <button class="btn" bindtap="onFilter">筛选</button>
+  </view>
+  <view class="section">
+    <view class="section-head"><text class="h2">{{plans.length}} 条方略</text></view>
+    <view wx:if="{{plans.length}}">
+      <view class="plan-card" wx:for="{{plans}}" wx:key="id" data-id="{{item.id}}" bindtap="openPlan">
+        <text>{{item.title}}</text>
+        <text class="muted">{{item.when}}</text>
+        <text class="muted">{{item.count}} 篇相关指南</text>
+      </view>
+    </view>
+    <view class="empty" wx:else>
+      <text class="lede">没有匹配的方略。可以换一个更短的词，比如“漏水”“没电”。</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,24 @@
+<view class="page {{large ? 'large' : ''}}">
+  <text class="title">{{name}}</text>
+  <text class="lede">{{blurb}}</text>
+  <view class="chips">
+    <view class="chip {{level ? '' : 'on'}}" data-level="" bindtap="setLevel">全部难度</view>
+    <view class="chip {{level === '简单' ? 'on' : ''}}" data-level="简单" bindtap="setLevel">简单</view>
+    <view class="chip {{level === '中等' ? 'on' : ''}}" data-level="中等" bindtap="setLevel">中等</view>
+  </view>
+  <view class="section">
+    <view class="section-head"><text class="h2">{{guides.length}} 篇指南</text></view>
+    <view class="guide-card" wx:for="{{guides}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+      <text>{{item.title}}</text>
+      <text class="muted">{{item.summary}}</text>
+      <view class="meta">
+        <text class="pill {{item.difficulty === '中等' ? 'mid' : ''}}">{{item.difficulty}}</text>
+        <text class="pill">{{item.minutes}} 分钟</text>
+        <text class="pill progress" wx:if="{{item.done}}">已做 {{item.done}}/{{item.total}}</text>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{!guides.length}}">
+      <text class="lede">这个难度下暂时没有指南。</text>
+    </view>
+  </view>
+</view>

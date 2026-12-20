@@ -1,0 +1,17 @@
+<view class="page {{large ? 'large' : ''}}">
+  <text class="title">安全须知</text>
+  <view class="notice stop">
+    <text class="h2">这些情况不要自己拆</text>
+    <text class="line">闻到燃气味：不要开关电器和灯，关闭灶前阀，开窗，到室外联系燃气公司。</text>
+    <text class="line">配电箱、插座内部、灯具接线：只做外部观察和断电，不拆面板。</text>
+    <text class="line">微波炉、燃气热水器、空调制冷管路：不打开外壳，不自行补氟。</text>
+    <text class="line">反复跳闸、漏电、焦味、冒烟：保持断电，联系专业人员。</text>
+  </view>
+  <view class="panel">
+    <text class="h2">使用说明</text>
+    <text class="line">本小程序内容为原创整理，供家庭自助排查参考，不能替代持证维修。</text>
+    <text class="line">不同品牌结构会有差异，动手前先看自家说明书。</text>
+    <text class="line">涉及高处、重物、污水和化学品时，先做好防护。</text>
+    <text class="line">可在“我的”里打开大字阅读。步骤、工具和修好记录会留在本机微信中。</text>
+  </view>
+</view>

@@ -1,0 +1,4 @@
+.notice .h2,
+.panel .h2 {
+  display: block;
+}

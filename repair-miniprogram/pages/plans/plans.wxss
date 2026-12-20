@@ -1,0 +1,4 @@
+.plan-card text {
+  display: block;
+  font-weight: 700;
+}

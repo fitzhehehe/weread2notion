@@ -1,0 +1,9 @@
+.plan-card text,
+.guide-card text {
+  display: block;
+  font-weight: 700;
+}
+
+.step .h2 {
+  display: block;
+}

@@ -351,7 +351,7 @@
       <section class="guide-hero">
         <p class="kicker">家里出了状况</p>
         <h1 class="page-title">先查原因，再动手</h1>
-        <p class="lede">马桶、水管、家电都能查。下面是原创排查步骤，只做家庭自助。</p>
+        <p class="lede">马桶、水管、家电都能查。现在有 ${data.guides.length} 篇原创排查步骤，只做家庭自助。</p>
         ${searchForm("")}
         ${askCard()}
         ${wechatHint()}
@@ -419,7 +419,7 @@
       }
       <section class="section notice">
         <h2>动手前先看安全</h2>
-        <p>燃气、强电、漏电和反复跳闸不要硬修。</p>
+        <p>燃气、强电、漏电、反复跳闸，以及焦味和持续渗水，都不要硬修。</p>
         <p><a class="text-link" href="#/safety" data-nav>查看安全须知</a></p>
       </section>
     `;
@@ -445,7 +445,9 @@
         ${
           results.length
             ? `<div class="card-grid">${results.map(guideCard).join("")}</div>`
-            : `<div class="empty"><p>试试更短的说法，比如“马桶流水”“冰箱不冷”“插座没电”。也可以先回答几个问题，或打开方略按顺序排查。</p><p><a class="text-link" href="#/ask" data-nav>开始问答</a></p><p><a class="text-link" href="#/plans" data-nav>查看方略</a></p></div>`
+            : `<div class="empty"><p>试试更短的说法，比如“马桶流水”“冰箱不冷”“插座没电”。也可以先点下面的常见问题，或回答几个问题。</p><div class="chip-row">${data.symptoms
+                .map((item) => `<a class="chip" href="#/search?q=${encodeURIComponent(item.q)}" data-nav>${escapeHtml(item.label)}</a>`)
+                .join("")}</div><p><a class="text-link" href="#/ask" data-nav>开始问答</a></p><p><a class="text-link" href="#/plans" data-nav>查看方略</a></p></div>`
         }
       </section>
     `;

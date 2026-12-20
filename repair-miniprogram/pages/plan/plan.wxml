@@ -1,0 +1,27 @@
+<view class="page {{large ? 'large' : ''}}" wx:if="{{plan}}">
+  <text class="kicker">排查次序</text>
+  <text class="title">{{plan.title}}</text>
+  <text class="lede">{{plan.when}}</text>
+  <view class="section">
+    <view class="section-head"><text class="h2">按这个顺序做</text></view>
+    <view class="order-item" wx:for="{{plan.order}}" wx:key="*this">
+      <text class="order-num">{{index + 1}}</text>
+      <text>{{item}}</text>
+    </view>
+  </view>
+  <view class="notice">
+    <text class="h2">不要这样做</text>
+    <text class="line" wx:for="{{plan.avoid}}" wx:key="*this">{{item}}</text>
+  </view>
+  <view class="section">
+    <view class="section-head"><text class="h2">接着看这些指南</text></view>
+    <view class="guide-card" wx:for="{{guides}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+      <text>{{item.title}}</text>
+      <text class="muted">{{item.summary}}</text>
+    </view>
+  </view>
+</view>
+<view class="page" wx:else>
+  <text class="title">没有找到这条方略</text>
+  <button class="btn" bindtap="goPlans">回到方略</button>
+</view>

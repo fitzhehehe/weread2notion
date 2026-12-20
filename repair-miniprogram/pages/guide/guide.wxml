@@ -1,0 +1,83 @@
+<view class="page {{large ? 'large' : ''}}" wx:if="{{guide}}">
+  <text class="title">{{guide.title}}</text>
+  <text class="lede">{{guide.summary}}</text>
+  <view class="meta">
+    <text class="pill">{{guide.categoryName}}</text>
+    <text class="pill {{guide.difficulty === '中等' ? 'mid' : ''}}">{{guide.difficulty}}</text>
+    <text class="pill">{{guide.minutes}} 分钟</text>
+  </view>
+  <view class="banner" wx:if="{{fixed}}">这篇已记为修好。若又出现同样问题，可以取消标记。</view>
+  <view class="toolbar">
+    <button class="btn" bindtap="toggleSave">{{saved ? '已收藏' : '收藏这篇'}}</button>
+    <button class="btn secondary" open-type="share">发给家人</button>
+    <button class="btn secondary" bindtap="toggleFixed">{{fixed ? '取消修好' : '修好了'}}</button>
+    <button class="btn secondary" bindtap="resetSteps">清除步骤进度</button>
+  </view>
+  <view class="chips">
+    <view class="chip" data-id="judge" bindtap="jump">先判断</view>
+    <view class="chip" data-id="tools" bindtap="jump">准备工具</view>
+    <view class="chip" data-id="steps" bindtap="jump">处理步骤</view>
+    <view class="chip" data-id="stop" bindtap="jump">停手条件</view>
+  </view>
+
+  <view class="notice">
+    <text class="h2">安全提醒</text>
+    <text class="line" wx:for="{{guide.safety}}" wx:key="*this">{{item}}</text>
+  </view>
+
+  <view class="panel" id="judge">
+    <text class="h2">先判断</text>
+    <text class="line" wx:for="{{guide.diagnose}}" wx:key="*this">{{item}}</text>
+  </view>
+
+  <view class="panel" id="tools">
+    <text class="h2">准备工具</text>
+    <view wx:if="{{tools.length}}">
+      <view class="tool" wx:for="{{tools}}" wx:key="name" data-name="{{item.name}}" bindtap="toggleTool">
+        <text>{{item.checked ? '☑' : '☐'}}</text>
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+    <text class="muted" wx:else>这篇以观察和设置检查为主，通常不需要额外工具。</text>
+  </view>
+
+  <view class="panel" id="steps">
+    <text class="h2">处理步骤</text>
+    <text class="line">已完成 {{doneCount}} / {{steps.length}} 步</text>
+    <view class="banner" wx:if="{{doneCount === steps.length && steps.length}}">步骤已勾完。若仍异常，先看下面的停手条件。</view>
+    <view class="step {{item.done ? 'done' : ''}} {{item.next ? 'next' : ''}}" wx:for="{{steps}}" wx:key="index">
+      <text class="next-label" wx:if="{{item.next}}">下一步</text>
+      <text class="h2">{{item.title}}</text>
+      <text class="line">{{item.detail}}</text>
+      <view class="check" data-index="{{item.index}}" bindtap="toggleStep">
+        <text>{{item.done ? '☑' : '☐'}} 这一步做完了</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="notice stop" id="stop">
+    <text class="h2">这些情况请停手</text>
+    <text class="line" wx:for="{{guide.stopIf}}" wx:key="*this">{{item}}</text>
+  </view>
+
+  <view class="section" wx:if="{{plans.length}}">
+    <view class="section-head"><text class="h2">相关方略</text></view>
+    <view class="plan-card" wx:for="{{plans}}" wx:key="id" data-id="{{item.id}}" bindtap="openPlan">
+      <text>{{item.title}}</text>
+      <text class="muted">{{item.when}}</text>
+    </view>
+  </view>
+
+  <view class="section" wx:if="{{related.length}}">
+    <view class="section-head"><text class="h2">相关问题</text></view>
+    <view class="guide-card" wx:for="{{related}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+      <text>{{item.title}}</text>
+      <text class="muted">{{item.summary}}</text>
+    </view>
+  </view>
+</view>
+<view class="page" wx:else>
+  <text class="title">没有找到这篇内容</text>
+  <text class="lede">可以回到首页重新查询。</text>
+  <button class="btn" bindtap="goHome">回到首页</button>
+</view>

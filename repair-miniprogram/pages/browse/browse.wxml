@@ -1,0 +1,28 @@
+<view class="page {{large ? 'large' : ''}}">
+  <text class="title">按位置找</text>
+  <text class="lede">先选家里哪一块出了问题。</text>
+  <view class="chips">
+    <view class="chip {{category ? '' : 'on'}}" data-id="" bindtap="openCategory">全部</view>
+    <view class="chip {{category === item.id ? 'on' : ''}}" wx:for="{{categories}}" wx:key="id" data-id="{{item.id}}" bindtap="openCategory">{{item.name}}</view>
+  </view>
+  <view class="chips">
+    <view class="chip {{level ? '' : 'on'}}" data-level="" bindtap="setLevel">全部难度</view>
+    <view class="chip {{level === '简单' ? 'on' : ''}}" data-level="简单" bindtap="setLevel">简单</view>
+    <view class="chip {{level === '中等' ? 'on' : ''}}" data-level="中等" bindtap="setLevel">中等</view>
+  </view>
+  <view class="section">
+    <view class="section-head"><text class="h2">{{guides.length}} 篇指南</text></view>
+    <view class="guide-card" wx:for="{{guides}}" wx:key="id" data-id="{{item.id}}" bindtap="openGuide">
+      <text>{{item.title}}</text>
+      <text class="muted">{{item.summary}}</text>
+      <view class="meta">
+        <text class="pill">{{item.categoryName}}</text>
+        <text class="pill {{item.difficulty === '中等' ? 'mid' : ''}}">{{item.difficulty}}</text>
+        <text class="pill">{{item.minutes}} 分钟</text>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{!guides.length}}">
+      <text class="lede">这个难度下暂时没有指南。可以换一个难度，或回到全部分类。</text>
+    </view>
+  </view>
+</view>
