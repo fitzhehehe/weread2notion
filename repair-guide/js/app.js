@@ -3,9 +3,12 @@
   const main = document.getElementById("content");
   const savedKey = "xiuyixia.saved";
   const recentKey = "xiuyixia.recent";
+  const queryKey = "xiuyixia.queries";
+  const stepsKey = "xiuyixia.steps";
 
   const categoryMap = Object.fromEntries(data.categories.map((item) => [item.id, item]));
   const guideMap = Object.fromEntries(data.guides.map((item) => [item.id, item]));
+  const strategyMap = Object.fromEntries((data.strategies || []).map((item) => [item.id, item]));
 
   function readList(key) {
     try {
@@ -18,6 +21,26 @@
 
   function writeList(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function readSteps() {
+    try {
+      const value = JSON.parse(localStorage.getItem(stepsKey) || "{}");
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function doneSteps(id) {
+    const current = readSteps()[id];
+    return Array.isArray(current) ? current : [];
+  }
+
+  function writeDoneSteps(id, indexes) {
+    const all = readSteps();
+    all[id] = indexes;
+    localStorage.setItem(stepsKey, JSON.stringify(all));
   }
 
   function escapeHtml(value) {
@@ -45,6 +68,11 @@
     writeList(recentKey, next);
   }
 
+  function rememberQuery(query) {
+    const next = [query, ...readList(queryKey).filter((item) => item !== query)].slice(0, 6);
+    writeList(queryKey, next);
+  }
+
   function toggleSaved(id) {
     const saved = readList(savedKey);
     const next = saved.includes(id) ? saved.filter((item) => item !== id) : [id, ...saved];
@@ -52,31 +80,48 @@
     return next.includes(id);
   }
 
+  function scoreText(needle, fields) {
+    const haystack = fields.join(" ").toLowerCase();
+    let score = 0;
+    if (fields[0] && fields[0].toLowerCase().includes(needle)) score += 5;
+    if (haystack.includes(needle)) score += 1;
+    needle.split(/\s+/).forEach((part) => {
+      if (part && haystack.includes(part)) score += 1;
+    });
+    return score;
+  }
+
   function searchGuides(query) {
     const needle = query.trim().toLowerCase();
     if (!needle) return [];
     return data.guides
       .map((guide) => {
-        const haystack = [
+        const aliases = guide.aliases || [];
+        let score = scoreText(needle, [
           guide.title,
           guide.summary,
           categoryMap[guide.category].name,
-          ...(guide.aliases || [])
-        ]
-          .join(" ")
-          .toLowerCase();
-        let score = 0;
-        if (guide.title.toLowerCase().includes(needle)) score += 5;
-        if ((guide.aliases || []).some((alias) => alias.toLowerCase().includes(needle))) score += 4;
-        if (haystack.includes(needle)) score += 1;
-        needle.split(/\s+/).forEach((part) => {
-          if (part && haystack.includes(part)) score += 1;
-        });
+          ...aliases
+        ]);
+        if (aliases.some((alias) => alias.toLowerCase().includes(needle))) score += 4;
         return { guide, score };
       })
       .filter((item) => item.score > 0)
       .sort((a, b) => b.score - a.score)
       .map((item) => item.guide);
+  }
+
+  function searchStrategies(query) {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return [];
+    return (data.strategies || [])
+      .map((plan) => ({
+        plan,
+        score: scoreText(needle, [plan.title, plan.when, ...(plan.aliases || []), ...(plan.order || []), ...(plan.avoid || [])])
+      }))
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((item) => item.plan);
   }
 
   const categoryIcons = {
@@ -88,13 +133,18 @@
   };
 
   function mark(categoryId) {
-    return `<span class="mark tone-${categoryId}">${categoryIcons[categoryId] || ""}</span>`;
+    return `<span class="mark">${categoryIcons[categoryId] || ""}</span>`;
+  }
+
+  function browseHref(categoryId, level) {
+    const path = categoryId ? `#/c/${categoryId}` : "#/browse";
+    return level ? `${path}?level=${encodeURIComponent(level)}` : path;
   }
 
   function guideCard(guide) {
     const category = categoryMap[guide.category];
     return `
-      <article class="guide-card tone-${guide.category}">
+      <article class="guide-card">
         <a class="card-link" href="#/g/${guide.id}" data-nav>
           <h3>${escapeHtml(guide.title)}</h3>
           <p class="muted">${escapeHtml(guide.summary)}</p>
@@ -108,10 +158,19 @@
     `;
   }
 
+  function planCard(plan) {
+    return `
+      <a class="plan-card" href="#/p/${plan.id}" data-nav>
+        <strong>${escapeHtml(plan.title)}</strong>
+        <small>${escapeHtml(plan.when)}</small>
+      </a>
+    `;
+  }
+
   function searchForm(query) {
     return `
       <search class="search">
-        <form action="#/" method="get" data-search>
+        <form action="#/search" method="get" data-search>
           <label for="q">描述故障，例如“马桶一直流水”</label>
           <div class="search-row">
             <input id="q" name="q" type="search" value="${escapeHtml(query)}" autocomplete="off" enterkeyhint="search">
@@ -124,12 +183,28 @@
 
   function renderHome() {
     const recent = readList(recentKey).map((id) => guideMap[id]).filter(Boolean);
+    const queries = readList(queryKey);
+    const plans = (data.strategies || []).slice(0, 4);
     main.innerHTML = `
       <section class="guide-hero">
         <p class="kicker">家里出了状况</p>
         <h1 class="page-title">先查原因，再动手</h1>
         <p class="lede">马桶、水管、家电都能查。下面是原创排查步骤，只做家庭自助。</p>
         ${searchForm("")}
+      </section>
+      ${
+        queries.length
+          ? `<section class="section"><div class="section-head"><h2>最近查过</h2></div><div class="chip-row">${queries
+              .map((item) => `<a class="chip" href="#/search?q=${encodeURIComponent(item)}" data-nav>${escapeHtml(item)}</a>`)
+              .join("")}</div></section>`
+          : ""
+      }
+      <section class="section">
+        <div class="section-head">
+          <h2>先看方略</h2>
+          <a href="#/plans" data-nav>全部方略</a>
+        </div>
+        <div class="plan-grid">${plans.map(planCard).join("")}</div>
       </section>
       <section class="section">
         <div class="section-head">
@@ -154,7 +229,7 @@
           ${data.categories
             .map(
               (item) => `
-                <a class="place tone-${item.id}" href="#/c/${item.id}" data-nav>
+                <a class="place" href="#/c/${item.id}" data-nav>
                   ${mark(item.id)}
                   <strong>${escapeHtml(item.name)}</strong>
                   <small>${escapeHtml(item.blurb)}</small>
@@ -179,46 +254,78 @@
 
   function renderSearch(query) {
     const results = searchGuides(query);
+    const plans = searchStrategies(query);
     main.innerHTML = `
       <a class="back-link" href="#/" data-nav>返回首页</a>
       <h1 class="page-title">查询结果</h1>
       <p class="lede">${query ? `正在查“${escapeHtml(query)}”` : "输入故障后再查"}</p>
       ${searchForm(query)}
+      ${
+        plans.length
+          ? `<section class="section"><div class="section-head"><h2>相关方略</h2></div><div class="plan-grid">${plans.map(planCard).join("")}</div></section>`
+          : ""
+      }
       <section class="section">
-        <div class="section-head"><h2>${results.length ? `找到 ${results.length} 条` : "没有直接匹配"}</h2></div>
+        <div class="section-head"><h2>${results.length ? `找到 ${results.length} 条指南` : "没有直接匹配的指南"}</h2></div>
         ${
           results.length
             ? `<div class="card-grid">${results.map(guideCard).join("")}</div>`
-            : `<div class="empty"><p>试试更短的说法，比如“马桶流水”“冰箱不冷”“插座没电”。</p></div>`
+            : `<div class="empty"><p>试试更短的说法，比如“马桶流水”“冰箱不冷”“插座没电”。也可以先打开方略，按顺序排查。</p><p><a class="text-link" href="#/plans" data-nav>查看方略</a></p></div>`
         }
       </section>
     `;
     document.title = query ? `${query} | 修一下` : "查询 | 修一下";
   }
 
-  function renderBrowse(categoryId) {
+  function renderBrowse(categoryId, level) {
     const current = categoryId && categoryMap[categoryId] ? categoryId : "";
-    const guides = current ? data.guides.filter((item) => item.category === current) : data.guides;
+    const difficulty = level === "简单" || level === "中等" ? level : "";
+    const guides = data.guides.filter((item) => {
+      if (current && item.category !== current) return false;
+      if (difficulty && item.difficulty !== difficulty) return false;
+      return true;
+    });
     const banner = current
-      ? `<div class="category-banner tone-${current}">${mark(current)}<div><h1 class="page-title">${escapeHtml(categoryMap[current].name)}</h1><p>${escapeHtml(categoryMap[current].blurb)}</p></div></div>`
+      ? `<div class="category-banner">${mark(current)}<div><h1 class="page-title">${escapeHtml(categoryMap[current].name)}</h1><p>${escapeHtml(categoryMap[current].blurb)}</p></div></div>`
       : `<h1 class="page-title">按位置找</h1><p class="lede">先选家里哪一块出了问题。</p>`;
     main.innerHTML = `
       ${banner}
       <div class="chip-row">
-        <a class="chip" href="#/browse" data-nav ${current ? "" : 'aria-current="true"'}>全部</a>
+        <a class="chip" href="${browseHref("", difficulty)}" data-nav ${current ? "" : 'aria-current="true"'}>全部</a>
         ${data.categories
           .map(
             (item) =>
-              `<a class="chip" href="#/c/${item.id}" data-nav ${item.id === current ? 'aria-current="true"' : ""}>${escapeHtml(item.name)}</a>`
+              `<a class="chip" href="${browseHref(item.id, difficulty)}" data-nav ${item.id === current ? 'aria-current="true"' : ""}>${escapeHtml(item.name)}</a>`
           )
           .join("")}
       </div>
+      <div class="chip-row" aria-label="按难度筛选">
+        <a class="chip" href="${browseHref(current, "")}" data-nav ${difficulty ? "" : 'aria-current="true"'}>全部难度</a>
+        <a class="chip" href="${browseHref(current, "简单")}" data-nav ${difficulty === "简单" ? 'aria-current="true"' : ""}>简单</a>
+        <a class="chip" href="${browseHref(current, "中等")}" data-nav ${difficulty === "中等" ? 'aria-current="true"' : ""}>中等</a>
+      </div>
       <section class="section">
         <div class="section-head"><h2>${guides.length} 篇指南</h2></div>
-        <div class="card-grid">${guides.map(guideCard).join("")}</div>
+        ${
+          guides.length
+            ? `<div class="card-grid">${guides.map(guideCard).join("")}</div>`
+            : `<div class="empty"><p>这个难度下暂时没有指南。可以换一个难度，或回到全部分类。</p></div>`
+        }
       </section>
     `;
     document.title = current ? `${categoryMap[current].name} | 修一下` : "分类 | 修一下";
+  }
+
+  function updateStepProgress(guideId, total) {
+    const done = doneSteps(guideId).filter((index) => index >= 0 && index < total).length;
+    const label = document.getElementById("step-progress-label");
+    const bar = document.getElementById("step-progress");
+    if (label) label.textContent = `已完成 ${done} / ${total} 步`;
+    if (bar) {
+      bar.max = total;
+      bar.value = done;
+      bar.textContent = `${done} / ${total}`;
+    }
   }
 
   function renderGuide(id) {
@@ -230,6 +337,8 @@
     rememberRecent(id);
     const saved = readList(savedKey).includes(id);
     const category = categoryMap[guide.category];
+    const done = new Set(doneSteps(id));
+    const relatedPlans = (data.strategies || []).filter((plan) => (plan.guides || []).includes(id));
     main.innerHTML = `
       <article class="guide-hero">
         <a class="back-link" href="#/c/${guide.category}" data-nav>返回${escapeHtml(category.name)}</a>
@@ -241,7 +350,8 @@
           <span class="pill">${guide.minutes} 分钟</span>
         </div>
         <div class="toolbar">
-          <button class="btn secondary" type="button" data-save="${guide.id}">${saved ? "已收藏" : "收藏这篇"}</button>
+          <button class="btn" type="button" data-save="${guide.id}">${saved ? "已收藏" : "收藏这篇"}</button>
+          <button class="btn secondary" type="button" data-reset-steps="${guide.id}">清除步骤进度</button>
         </div>
       </article>
       <section class="section notice">
@@ -262,12 +372,24 @@
       </section>
       <section class="section panel">
         <h2>处理步骤</h2>
+        <div class="progress-block">
+          <p id="step-progress-label">已完成 ${done.size} / ${guide.steps.length} 步</p>
+          <progress id="step-progress" max="${guide.steps.length}" value="${done.size}">${done.size} / ${guide.steps.length}</progress>
+        </div>
         <ol class="steps">
           ${guide.steps
-            .map(
-              (step) =>
-                `<li><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.detail)}</p></li>`
-            )
+            .map((step, index) => {
+              const checked = done.has(index);
+              const inputId = `step-${guide.id}-${index}`;
+              return `<li class="${checked ? "is-done" : ""}">
+                <h3>${escapeHtml(step.title)}</h3>
+                <p>${escapeHtml(step.detail)}</p>
+                <label class="step-check" for="${inputId}">
+                  <input id="${inputId}" type="checkbox" data-step-guide="${guide.id}" data-step-index="${index}" ${checked ? "checked" : ""}>
+                  这一步做完了
+                </label>
+              </li>`;
+            })
             .join("")}
         </ol>
       </section>
@@ -275,12 +397,59 @@
         <h2>这些情况请停手</h2>
         <ul class="plain-list">${guide.stopIf.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
       </section>
+      ${
+        relatedPlans.length
+          ? `<section class="section"><div class="section-head"><h2>相关方略</h2></div><div class="plan-grid">${relatedPlans.map(planCard).join("")}</div></section>`
+          : ""
+      }
       <section class="section">
         <div class="section-head"><h2>相关问题</h2></div>
         <div class="card-grid">${guide.related.map((relatedId) => guideMap[relatedId]).filter(Boolean).map(guideCard).join("")}</div>
       </section>
     `;
     document.title = `${guide.title} | 修一下`;
+  }
+
+  function renderPlans() {
+    const plans = data.strategies || [];
+    main.innerHTML = `
+      <h1 class="page-title">方略</h1>
+      <p class="lede">先按顺序判断，再打开对应指南。方略只写排查次序，具体动手步骤在指南里。</p>
+      <section class="section">
+        <div class="plan-grid">${plans.map(planCard).join("")}</div>
+      </section>
+    `;
+    document.title = "方略 | 修一下";
+  }
+
+  function renderPlan(id) {
+    const plan = strategyMap[id];
+    if (!plan) {
+      renderMissing();
+      return;
+    }
+    const guides = (plan.guides || []).map((guideId) => guideMap[guideId]).filter(Boolean);
+    main.innerHTML = `
+      <article class="plan-hero">
+        <a class="back-link" href="#/plans" data-nav>返回方略</a>
+        <p class="kicker">排查次序</p>
+        <h1 class="page-title">${escapeHtml(plan.title)}</h1>
+        <p class="lede">${escapeHtml(plan.when)}</p>
+      </article>
+      <section class="section">
+        <div class="section-head"><h2>按这个顺序做</h2></div>
+        <ol class="order-list">${plan.order.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
+      </section>
+      <section class="section notice">
+        <h2>不要这样做</h2>
+        <ul class="plain-list">${plan.avoid.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2>接着看这些指南</h2></div>
+        <div class="card-grid">${guides.map(guideCard).join("")}</div>
+      </section>
+    `;
+    document.title = `${plan.title} | 修一下`;
   }
 
   function renderSaved() {
@@ -326,7 +495,7 @@
 
   function renderMissing() {
     main.innerHTML = `
-      <h1 class="page-title">没有找到这篇指南</h1>
+      <h1 class="page-title">没有找到这篇内容</h1>
       <p class="lede">链接可能已经失效。可以回到首页重新查询。</p>
       <p><a class="btn" href="#/" data-nav>回到首页</a></p>
     `;
@@ -336,9 +505,11 @@
   function setActiveTab(route) {
     const tab = route.parts[0] === "saved"
       ? "saved"
-      : ["browse", "c", "g"].includes(route.parts[0])
-        ? "browse"
-        : "home";
+      : route.parts[0] === "plans" || route.parts[0] === "p"
+        ? "plans"
+        : ["browse", "c", "g"].includes(route.parts[0])
+          ? "browse"
+          : "home";
     document.querySelectorAll("[data-tab]").forEach((link) => {
       if (link.getAttribute("data-tab") === tab) {
         link.setAttribute("aria-current", "page");
@@ -357,11 +528,15 @@
     } else if (route.parts[0] === "search") {
       renderSearch(route.params.get("q") || "");
     } else if (route.path === "/browse") {
-      renderBrowse("");
+      renderBrowse("", route.params.get("level") || "");
     } else if (route.parts[0] === "c") {
-      renderBrowse(route.parts[1] || "");
+      renderBrowse(route.parts[1] || "", route.params.get("level") || "");
     } else if (route.parts[0] === "g") {
       renderGuide(route.parts[1] || "");
+    } else if (route.path === "/plans") {
+      renderPlans();
+    } else if (route.parts[0] === "p") {
+      renderPlan(route.parts[1] || "");
     } else if (route.path === "/saved") {
       renderSaved();
     } else if (route.path === "/safety") {
@@ -377,8 +552,13 @@
     const form = event.target.closest("[data-search]");
     if (!form) return;
     event.preventDefault();
-    const query = new FormData(form).get("q") || "";
-    navigate(`#/search?q=${encodeURIComponent(String(query).trim())}`);
+    const query = String(new FormData(form).get("q") || "").trim();
+    if (!query) {
+      navigate("#/");
+      return;
+    }
+    rememberQuery(query);
+    navigate(`#/search?q=${encodeURIComponent(query)}`);
   });
 
   document.addEventListener("click", (event) => {
@@ -387,7 +567,30 @@
       const id = saveButton.getAttribute("data-save");
       const saved = toggleSaved(id);
       saveButton.textContent = saved ? "已收藏" : "收藏这篇";
+      return;
     }
+    const resetButton = event.target.closest("[data-reset-steps]");
+    if (resetButton) {
+      const id = resetButton.getAttribute("data-reset-steps");
+      writeDoneSteps(id, []);
+      renderGuide(id);
+    }
+  });
+
+  document.addEventListener("change", (event) => {
+    const box = event.target.closest("[data-step-guide]");
+    if (!box) return;
+    const id = box.getAttribute("data-step-guide");
+    const index = Number(box.getAttribute("data-step-index"));
+    const guide = guideMap[id];
+    if (!guide || Number.isNaN(index)) return;
+    const next = new Set(doneSteps(id));
+    if (box.checked) next.add(index);
+    else next.delete(index);
+    writeDoneSteps(id, [...next].sort((a, b) => a - b));
+    const item = box.closest("li");
+    if (item) item.classList.toggle("is-done", box.checked);
+    updateStepProgress(id, guide.steps.length);
   });
 
   window.addEventListener("hashchange", render);
