@@ -5,10 +5,14 @@
   const recentKey = "xiuyixia.recent";
   const queryKey = "xiuyixia.queries";
   const stepsKey = "xiuyixia.steps";
+  const toolsKey = "xiuyixia.tools";
+  const fixedKey = "xiuyixia.fixed";
+  const textKey = "xiuyixia.text";
 
   const categoryMap = Object.fromEntries(data.categories.map((item) => [item.id, item]));
   const guideMap = Object.fromEntries(data.guides.map((item) => [item.id, item]));
   const strategyMap = Object.fromEntries((data.strategies || []).map((item) => [item.id, item]));
+  const triageMap = Object.fromEntries((data.triage || []).map((item) => [item.id, item]));
 
   function readList(key) {
     try {
@@ -23,13 +27,17 @@
     localStorage.setItem(key, JSON.stringify(value));
   }
 
-  function readSteps() {
+  function readMap(key) {
     try {
-      const value = JSON.parse(localStorage.getItem(stepsKey) || "{}");
+      const value = JSON.parse(localStorage.getItem(key) || "{}");
       return value && typeof value === "object" && !Array.isArray(value) ? value : {};
     } catch {
       return {};
     }
+  }
+
+  function readSteps() {
+    return readMap(stepsKey);
   }
 
   function doneSteps(id) {
@@ -41,6 +49,17 @@
     const all = readSteps();
     all[id] = indexes;
     localStorage.setItem(stepsKey, JSON.stringify(all));
+  }
+
+  function checkedTools(id) {
+    const current = readMap(toolsKey)[id];
+    return Array.isArray(current) ? current : [];
+  }
+
+  function writeCheckedTools(id, names) {
+    const all = readMap(toolsKey);
+    all[id] = names;
+    localStorage.setItem(toolsKey, JSON.stringify(all));
   }
 
   function escapeHtml(value) {
@@ -80,6 +99,22 @@
     return next.includes(id);
   }
 
+  function toggleFixed(id) {
+    const fixed = readList(fixedKey);
+    const next = fixed.includes(id) ? fixed.filter((item) => item !== id) : [id, ...fixed];
+    writeList(fixedKey, next);
+    return next.includes(id);
+  }
+
+  function applyTextSize() {
+    const large = localStorage.getItem(textKey) === "large";
+    document.body.classList.toggle("large-text", large);
+    const button = document.querySelector("[data-text-size]");
+    if (!button) return;
+    button.setAttribute("aria-pressed", large ? "true" : "false");
+    button.textContent = large ? "标准" : "大字";
+  }
+
   function scoreText(needle, fields) {
     const haystack = fields.join(" ").toLowerCase();
     let score = 0;
@@ -91,18 +126,27 @@
     return score;
   }
 
+  function guideSearchFields(guide) {
+    return [
+      guide.title,
+      guide.summary,
+      categoryMap[guide.category].name,
+      ...(guide.aliases || []),
+      ...(guide.diagnose || []),
+      ...(guide.tools || []),
+      ...(guide.safety || []),
+      ...(guide.stopIf || []),
+      ...(guide.steps || []).flatMap((step) => [step.title, step.detail])
+    ];
+  }
+
   function searchGuides(query) {
     const needle = query.trim().toLowerCase();
     if (!needle) return [];
     return data.guides
       .map((guide) => {
         const aliases = guide.aliases || [];
-        let score = scoreText(needle, [
-          guide.title,
-          guide.summary,
-          categoryMap[guide.category].name,
-          ...aliases
-        ]);
+        let score = scoreText(needle, guideSearchFields(guide));
         if (aliases.some((alias) => alias.toLowerCase().includes(needle))) score += 4;
         return { guide, score };
       })
@@ -117,7 +161,14 @@
     return (data.strategies || [])
       .map((plan) => ({
         plan,
-        score: scoreText(needle, [plan.title, plan.when, ...(plan.aliases || []), ...(plan.order || []), ...(plan.avoid || [])])
+        score: scoreText(needle, [
+          plan.title,
+          plan.when,
+          ...(plan.aliases || []),
+          ...(plan.order || []),
+          ...(plan.avoid || []),
+          ...(plan.guides || []).map((id) => guideMap[id] && guideMap[id].title).filter(Boolean)
+        ])
       }))
       .filter((item) => item.score > 0)
       .sort((a, b) => b.score - a.score)
@@ -159,6 +210,7 @@
   function guideCard(guide) {
     const category = categoryMap[guide.category];
     const done = progressCount(guide);
+    const fixed = readList(fixedKey).includes(guide.id);
     return `
       <article class="guide-card">
         <a class="card-link" href="#/g/${guide.id}" data-nav>
@@ -169,6 +221,7 @@
             ${difficultyPill(guide)}
             <span class="pill">${guide.minutes} 分钟</span>
             ${done ? `<span class="pill progress">已做 ${done}/${guide.steps.length}</span>` : ""}
+            ${fixed ? `<span class="pill progress">已修好</span>` : ""}
           </div>
         </a>
       </article>
@@ -200,6 +253,42 @@
     `;
   }
 
+  function askCard() {
+    return `
+      <a class="ask-card" href="#/ask" data-nav>
+        <strong>说不清是什么故障？</strong>
+        <small>按几个问题往下选，先停手的情况会单独标出</small>
+      </a>
+    `;
+  }
+
+  function nextStepIndex(guide, done) {
+    for (let index = 0; index < guide.steps.length; index += 1) {
+      if (!done.has(index)) return index;
+    }
+    return -1;
+  }
+
+  function refreshStepMarks(guide) {
+    const done = new Set(doneSteps(guide.id));
+    const nextIndex = nextStepIndex(guide, done);
+    document.querySelectorAll("#sec-steps .steps li").forEach((item, index) => {
+      item.classList.toggle("is-done", done.has(index));
+      item.classList.toggle("is-next", index === nextIndex);
+      const label = item.querySelector(".next-label");
+      if (index === nextIndex) {
+        if (!label) {
+          const span = document.createElement("span");
+          span.className = "next-label";
+          span.textContent = "下一步";
+          item.insertBefore(span, item.firstChild);
+        }
+      } else if (label) {
+        label.remove();
+      }
+    });
+  }
+
   function renderHome() {
     const recent = readList(recentKey).map((id) => guideMap[id]).filter(Boolean);
     const queries = readList(queryKey);
@@ -211,6 +300,7 @@
         <h1 class="page-title">先查原因，再动手</h1>
         <p class="lede">马桶、水管、家电都能查。下面是原创排查步骤，只做家庭自助。</p>
         ${searchForm("")}
+        ${askCard()}
       </section>
       ${
         resume.length
@@ -290,9 +380,10 @@
       <h1 class="page-title">查询结果</h1>
       <p class="lede">${query ? `正在查“${escapeHtml(query)}”` : "输入故障后再查"}</p>
       ${searchForm(query)}
+      ${askCard()}
       ${
         plans.length
-          ? `<section class="section"><div class="section-head"><h2>相关方略</h2></div><div class="plan-grid">${plans.map(planCard).join("")}</div></section>`
+            ? `<section class="section"><div class="section-head"><h2>相关方略</h2></div><div class="plan-grid">${plans.map((plan) => planCard(plan)).join("")}</div></section>`
           : ""
       }
       <section class="section">
@@ -300,7 +391,7 @@
         ${
           results.length
             ? `<div class="card-grid">${results.map(guideCard).join("")}</div>`
-            : `<div class="empty"><p>试试更短的说法，比如“马桶流水”“冰箱不冷”“插座没电”。也可以先打开方略，按顺序排查。</p><p><a class="text-link" href="#/plans" data-nav>查看方略</a></p></div>`
+            : `<div class="empty"><p>试试更短的说法，比如“马桶流水”“冰箱不冷”“插座没电”。也可以先回答几个问题，或打开方略按顺序排查。</p><p><a class="text-link" href="#/ask" data-nav>开始问答</a></p><p><a class="text-link" href="#/plans" data-nav>查看方略</a></p></div>`
         }
       </section>
     `;
@@ -366,8 +457,11 @@
     }
     rememberRecent(id);
     const saved = readList(savedKey).includes(id);
+    const fixed = readList(fixedKey).includes(id);
     const category = categoryMap[guide.category];
     const done = new Set(doneSteps(id));
+    const toolsDone = new Set(checkedTools(id));
+    const nextIndex = nextStepIndex(guide, done);
     const relatedPlans = (data.strategies || []).filter((plan) => (plan.guides || []).includes(id));
     main.innerHTML = `
       <article class="guide-hero">
@@ -379,10 +473,14 @@
           ${difficultyPill(guide)}
           <span class="pill">${guide.minutes} 分钟</span>
         </div>
+        ${fixed ? `<p class="fixed-banner">这篇已记为修好。若又出现同样问题，可以取消标记。</p>` : ""}
         <div class="toolbar">
           <button class="btn" type="button" data-save="${guide.id}">${saved ? "已收藏" : "收藏这篇"}</button>
+          <button class="btn secondary" type="button" data-share="${guide.id}">复制链接</button>
+          <button class="btn secondary" type="button" data-fixed="${guide.id}">${fixed ? "取消修好" : "修好了"}</button>
           <button class="btn secondary" type="button" data-reset-steps="${guide.id}">清除步骤进度</button>
         </div>
+        <p class="copy-status" id="copy-status" role="status"></p>
         <nav class="jump-row" aria-label="本页段落">
           <button type="button" data-jump="sec-judge">先判断</button>
           <button type="button" data-jump="sec-tools">准备工具</button>
@@ -402,7 +500,16 @@
         <h2>准备工具</h2>
         <div class="tool-list">${
           guide.tools.length
-            ? guide.tools.map((item) => `<span class="pill">${escapeHtml(item)}</span>`).join("")
+            ? guide.tools
+                .map((item, index) => {
+                  const inputId = `tool-${guide.id}-${index}`;
+                  const checked = toolsDone.has(item);
+                  return `<label class="tool-check" for="${inputId}">
+                    <input id="${inputId}" type="checkbox" data-tool-guide="${guide.id}" data-tool-name="${escapeHtml(item)}" ${checked ? "checked" : ""}>
+                    ${escapeHtml(item)}
+                  </label>`;
+                })
+                .join("")
             : "<p class='muted'>这篇以观察和设置检查为主，通常不需要额外工具。</p>"
         }</div>
       </section>
@@ -421,8 +528,10 @@
           ${guide.steps
             .map((step, index) => {
               const checked = done.has(index);
+              const isNext = index === nextIndex;
               const inputId = `step-${guide.id}-${index}`;
-              return `<li class="${checked ? "is-done" : ""}">
+              return `<li class="${checked ? "is-done" : ""} ${isNext ? "is-next" : ""}">
+                ${isNext ? `<span class="next-label">下一步</span>` : ""}
                 <h3>${escapeHtml(step.title)}</h3>
                 <p>${escapeHtml(step.detail)}</p>
                 <label class="step-check" for="${inputId}">
@@ -440,7 +549,7 @@
       </section>
       ${
         relatedPlans.length
-          ? `<section class="section"><div class="section-head"><h2>相关方略</h2></div><div class="plan-grid">${relatedPlans.map(planCard).join("")}</div></section>`
+          ? `<section class="section"><div class="section-head"><h2>相关方略</h2></div><div class="plan-grid">${relatedPlans.map((plan) => planCard(plan)).join("")}</div></section>`
           : ""
       }
       <section class="section">
@@ -474,7 +583,7 @@
         <div class="section-head"><h2>${plans.length} 条方略</h2></div>
         ${
           plans.length
-            ? `<div class="plan-grid">${plans.map(planCard).join("")}</div>`
+            ? `<div class="plan-grid">${plans.map((plan) => planCard(plan)).join("")}</div>`
             : `<div class="empty"><p>没有匹配的方略。可以换一个更短的词，比如“漏水”“没电”。</p></div>`
         }
       </section>
@@ -512,20 +621,76 @@
     document.title = `${plan.title} | 修一下`;
   }
 
-  function renderSaved() {
-    const saved = readList(savedKey).map((id) => guideMap[id]).filter(Boolean);
+  function choiceHref(choice) {
+    if (choice.href) return choice.href;
+    if (choice.next) return `#/ask/${choice.next}`;
+    return "#/ask";
+  }
+
+  function renderAsk(id) {
+    const node = triageMap[id || "start"];
+    if (!node) {
+      renderMissing();
+      return;
+    }
+    const backHref = node.id === "start" ? "#/" : "#/ask";
+    const backLabel = node.id === "start" ? "返回首页" : "返回上一问";
     main.innerHTML = `
-      <h1 class="page-title">收藏</h1>
-      <p class="lede">只保存在这台手机的浏览器里，方便下次直接打开。</p>
-      <section class="section">
-        ${
-          saved.length
-            ? `<div class="card-grid">${saved.map(guideCard).join("")}</div>`
-            : `<div class="empty"><p>还没有收藏。打开一篇指南后，可以点“收藏这篇”。</p><p><a class="btn" href="#/browse" data-nav>去分类看看</a></p></div>`
-        }
+      <article class="ask-hero">
+        <a class="back-link" href="${backHref}" data-nav>${backLabel}</a>
+        <p class="kicker">问答分流</p>
+        <h1 class="page-title">${escapeHtml(node.title)}</h1>
+        <p class="lede">${escapeHtml(node.hint)}</p>
+      </article>
+      <div class="choice-list">
+        ${node.choices
+          .map((choice) => `<a href="${choiceHref(choice)}" data-nav>${escapeHtml(choice.label)}</a>`)
+          .join("")}
+      </div>
+      <section class="section notice">
+        <h2>拿不准就先停</h2>
+        <p>有燃气味、焦味、冒烟或漏电时，不要继续选，直接看停手说明。</p>
+        <p><a class="text-link" href="#/p/stop" data-nav>查看停手方略</a></p>
       </section>
     `;
-    document.title = "收藏 | 修一下";
+    document.title = `${node.title} | 修一下`;
+  }
+
+  function renderSaved() {
+    const resume = inProgressGuides();
+    const saved = readList(savedKey).map((id) => guideMap[id]).filter(Boolean);
+    const fixed = readList(fixedKey).map((id) => guideMap[id]).filter(Boolean);
+    const empty = !resume.length && !saved.length && !fixed.length;
+    main.innerHTML = `
+      <h1 class="page-title">我的</h1>
+      <p class="lede">进行中、收藏和修好记录只保存在这台手机的浏览器里。</p>
+      ${
+        empty
+          ? `<section class="section"><div class="empty"><p>还没有记录。打开一篇指南后，可以勾步骤、收藏，或点“修好了”。</p><p><a class="btn" href="#/browse" data-nav>去分类看看</a></p></div></section>`
+          : ""
+      }
+      ${
+        resume.length
+          ? `<section class="section"><div class="section-head"><h2>进行中</h2></div><div class="card-grid">${resume
+              .map(
+                (item) =>
+                  `<a class="resume-card" href="#/g/${item.guide.id}" data-nav><strong>${escapeHtml(item.guide.title)}</strong><small>已完成 ${item.done} / ${item.total} 步，点这里继续</small></a>`
+              )
+              .join("")}</div></section>`
+          : ""
+      }
+      ${
+        saved.length
+          ? `<section class="section"><div class="section-head"><h2>收藏</h2></div><div class="card-grid">${saved.map(guideCard).join("")}</div></section>`
+          : ""
+      }
+      ${
+        fixed.length
+          ? `<section class="section"><div class="section-head"><h2>修好了</h2></div><div class="card-grid">${fixed.map(guideCard).join("")}</div></section>`
+          : ""
+      }
+    `;
+    document.title = "我的 | 修一下";
   }
 
   function renderSafety() {
@@ -547,6 +712,7 @@
           <li>本应用内容为原创整理，供家庭自助排查参考，不能替代持证维修。</li>
           <li>不同品牌结构会有差异，动手前先看自家说明书。</li>
           <li>涉及高处、重物、污水和化学品时，先做好防护。</li>
+          <li>顶栏可以打开大字阅读。步骤、工具和修好记录会留在本机。</li>
         </ul>
       </section>
     `;
@@ -597,6 +763,10 @@
       renderPlans(route.params.get("q") || "");
     } else if (route.parts[0] === "p") {
       renderPlan(route.parts[1] || "");
+    } else if (route.path === "/ask") {
+      renderAsk("start");
+    } else if (route.parts[0] === "ask") {
+      renderAsk(route.parts[1] || "start");
     } else if (route.path === "/saved") {
       renderSaved();
     } else if (route.path === "/safety") {
@@ -606,6 +776,41 @@
     }
     setActiveTab(route);
     window.scrollTo(0, 0);
+  }
+
+  function legacyCopy(text) {
+    const previousFocus = document.activeElement;
+    const field = Object.assign(document.createElement("textarea"), { value: text });
+    field.setAttribute("readonly", "");
+    field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand("copy");
+    } finally {
+      field.remove();
+      if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true });
+    }
+  }
+
+  async function copyCurrentLink() {
+    const text = location.href;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+      return legacyCopy(text);
+    } catch {
+      return legacyCopy(text);
+    }
+  }
+
+  async function shareGuide() {
+    const status = document.getElementById("copy-status");
+    if (status) status.textContent = "正在复制链接";
+    const copied = await copyCurrentLink();
+    if (status) status.textContent = copied ? "链接已复制" : "复制失败，请手动复制地址栏";
   }
 
   document.addEventListener("submit", (event) => {
@@ -629,11 +834,37 @@
   });
 
   document.addEventListener("click", (event) => {
+    const skip = event.target.closest(".skip-link");
+    if (skip) {
+      event.preventDefault();
+      main.focus();
+      return;
+    }
+    const textButton = event.target.closest("[data-text-size]");
+    if (textButton) {
+      const next = localStorage.getItem(textKey) === "large" ? "" : "large";
+      if (next) localStorage.setItem(textKey, next);
+      else localStorage.removeItem(textKey);
+      applyTextSize();
+      return;
+    }
     const saveButton = event.target.closest("[data-save]");
     if (saveButton) {
       const id = saveButton.getAttribute("data-save");
       const saved = toggleSaved(id);
       saveButton.textContent = saved ? "已收藏" : "收藏这篇";
+      return;
+    }
+    const shareButton = event.target.closest("[data-share]");
+    if (shareButton) {
+      shareGuide();
+      return;
+    }
+    const fixedButton = event.target.closest("[data-fixed]");
+    if (fixedButton) {
+      const id = fixedButton.getAttribute("data-fixed");
+      toggleFixed(id);
+      renderGuide(id);
       return;
     }
     const resetButton = event.target.closest("[data-reset-steps]");
@@ -660,6 +891,17 @@
   });
 
   document.addEventListener("change", (event) => {
+    const toolBox = event.target.closest("[data-tool-guide]");
+    if (toolBox) {
+      const id = toolBox.getAttribute("data-tool-guide");
+      const name = toolBox.getAttribute("data-tool-name");
+      if (!guideMap[id] || !name) return;
+      const next = new Set(checkedTools(id));
+      if (toolBox.checked) next.add(name);
+      else next.delete(name);
+      writeCheckedTools(id, [...next]);
+      return;
+    }
     const box = event.target.closest("[data-step-guide]");
     if (!box) return;
     const id = box.getAttribute("data-step-guide");
@@ -670,9 +912,8 @@
     if (box.checked) next.add(index);
     else next.delete(index);
     writeDoneSteps(id, [...next].sort((a, b) => a - b));
-    const item = box.closest("li");
-    if (item) item.classList.toggle("is-done", box.checked);
     updateStepProgress(id, guide.steps.length);
+    refreshStepMarks(guide);
     const bannerHost = document.getElementById("sec-steps");
     const existing = bannerHost && bannerHost.querySelector(".done-banner");
     const finished = next.size === guide.steps.length;
@@ -687,7 +928,12 @@
     }
   });
 
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#content") return;
+    render();
+  });
+
+  applyTextSize();
   if (!location.hash) {
     location.replace("#/");
   } else {

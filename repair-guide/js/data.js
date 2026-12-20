@@ -1162,5 +1162,88 @@ window.REPAIR_DATA = {
       avoid: ["不要把马桶螺栓拧到瓷体发出脆响。", "钻孔前确认墙内没有电线和水管。"],
       guides: ["toilet-seat-loose", "wall-anchor", "door-hinge"]
     }
+  ],
+  triage: [
+    {
+      id: "start",
+      title: "现在最像哪种情况？",
+      hint: "先选最接近的一项。拿不准时，选最后的停手。",
+      choices: [
+        { label: "漏水或一直滴", next: "leak" },
+        { label: "下水慢、堵住或返水", next: "clog" },
+        { label: "没电、跳闸或灯不亮", next: "power" },
+        { label: "不制冷、结霜或没有热水", next: "temp" },
+        { label: "有燃气味或灶具异常", href: "#/p/gas" },
+        { label: "出水或吸力变小", href: "#/p/weak" },
+        { label: "松动、卡住或挂不住", next: "loose" },
+        { label: "家电没反应", href: "#/p/start" },
+        { label: "有焦味、冒烟或漏电", href: "#/p/stop" }
+      ]
+    },
+    {
+      id: "leak",
+      title: "水主要在哪里？",
+      hint: "先停水，再按位置往下看。",
+      choices: [
+        { label: "马桶水箱一直响或底座潮湿", href: "#/p/toilet-run" },
+        { label: "马桶周围漏水", href: "#/p/leak" },
+        { label: "水龙头或台面下方", href: "#/p/drip" },
+        { label: "橱柜里的水管", href: "#/g/kitchen-pipe-leak" },
+        { label: "洗衣机周围", href: "#/g/washer-leak" },
+        { label: "空调室内机滴水", href: "#/g/ac-leak" },
+        { label: "说不清位置", href: "#/p/leak" }
+      ]
+    },
+    {
+      id: "clog",
+      title: "是哪一个排水口？",
+      hint: "多个口一起异常时，不要只通其中一个。",
+      choices: [
+        { label: "马桶", href: "#/g/toilet-clog" },
+        { label: "洗手盆", href: "#/g/sink-slow" },
+        { label: "洗菜盆下水慢", href: "#/g/kitchen-sink-clog" },
+        { label: "洗菜盆返水", href: "#/g/sink-backflow" },
+        { label: "地漏", href: "#/g/floor-drain" },
+        { label: "洗衣机不排水", href: "#/g/washer-no-drain" },
+        { label: "好几个口一起慢", href: "#/p/clog" }
+      ]
+    },
+    {
+      id: "power",
+      title: "没电的范围有多大？",
+      hint: "只做外部观察，不拆插座和配电箱。",
+      choices: [
+        { label: "全屋或半个屋子", href: "#/g/breaker-trip" },
+        { label: "只有一个插座", href: "#/g/outlet-dead" },
+        { label: "只有一盏灯", href: "#/g/light-dead" },
+        { label: "灯闪或不稳", href: "#/g/light-flicker" },
+        { label: "反复跳闸或有焦味", href: "#/p/stop" }
+      ]
+    },
+    {
+      id: "temp",
+      title: "是哪一台设备？",
+      hint: "制冷管路和燃气热水器内部不要自己拆。",
+      choices: [
+        { label: "冰箱不够冷", href: "#/g/fridge-not-cold" },
+        { label: "冰箱结霜严重", href: "#/g/fridge-frost" },
+        { label: "空调不凉", href: "#/g/ac-not-cold" },
+        { label: "热水器不出热水", href: "#/g/heater-no-hot" },
+        { label: "先按制冷方略看", href: "#/p/cold" }
+      ]
+    },
+    {
+      id: "loose",
+      title: "是哪一件松了或卡住？",
+      hint: "先确认不是锁着或没放正。",
+      choices: [
+        { label: "马桶盖松动", href: "#/g/toilet-seat-loose" },
+        { label: "门锁卡住", href: "#/g/lock-stuck" },
+        { label: "门关不上或合页响", href: "#/g/door-hinge" },
+        { label: "窗户推不动", href: "#/g/window-stuck" },
+        { label: "抽屉卡住", href: "#/g/drawer-stuck" },
+        { label: "墙上挂不住", href: "#/g/wall-anchor" }
+      ]
+    }
   ]
 };
