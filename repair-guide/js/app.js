@@ -141,8 +141,24 @@
     return level ? `${path}?level=${encodeURIComponent(level)}` : path;
   }
 
+  function progressCount(guide) {
+    return doneSteps(guide.id).filter((index) => index >= 0 && index < guide.steps.length).length;
+  }
+
+  function inProgressGuides() {
+    return data.guides
+      .map((guide) => ({ guide, done: progressCount(guide), total: guide.steps.length }))
+      .filter((item) => item.done > 0 && item.done < item.total);
+  }
+
+  function difficultyPill(guide) {
+    const tone = guide.difficulty === "中等" ? "mid" : "easy";
+    return `<span class="pill ${tone}">${escapeHtml(guide.difficulty)}</span>`;
+  }
+
   function guideCard(guide) {
     const category = categoryMap[guide.category];
+    const done = progressCount(guide);
     return `
       <article class="guide-card">
         <a class="card-link" href="#/g/${guide.id}" data-nav>
@@ -150,19 +166,22 @@
           <p class="muted">${escapeHtml(guide.summary)}</p>
           <div class="meta-row">
             <span class="pill">${escapeHtml(category.name)}</span>
-            <span class="pill">${escapeHtml(guide.difficulty)}</span>
+            ${difficultyPill(guide)}
             <span class="pill">${guide.minutes} 分钟</span>
+            ${done ? `<span class="pill progress">已做 ${done}/${guide.steps.length}</span>` : ""}
           </div>
         </a>
       </article>
     `;
   }
 
-  function planCard(plan) {
+  function planCard(plan, compact) {
+    const count = (plan.guides || []).length;
     return `
       <a class="plan-card" href="#/p/${plan.id}" data-nav>
         <strong>${escapeHtml(plan.title)}</strong>
-        <small>${escapeHtml(plan.when)}</small>
+        ${compact ? "" : `<small>${escapeHtml(plan.when)}</small>`}
+        <small>${count} 篇相关指南</small>
       </a>
     `;
   }
@@ -184,6 +203,7 @@
   function renderHome() {
     const recent = readList(recentKey).map((id) => guideMap[id]).filter(Boolean);
     const queries = readList(queryKey);
+    const resume = inProgressGuides();
     const plans = (data.strategies || []).slice(0, 4);
     main.innerHTML = `
       <section class="guide-hero">
@@ -193,8 +213,18 @@
         ${searchForm("")}
       </section>
       ${
+        resume.length
+          ? `<section class="section"><div class="section-head"><h2>接着修</h2><span>未做完的步骤</span></div><div class="card-grid">${resume
+              .map(
+                (item) =>
+                  `<a class="resume-card" href="#/g/${item.guide.id}" data-nav><strong>${escapeHtml(item.guide.title)}</strong><small>已完成 ${item.done} / ${item.total} 步，点这里继续</small></a>`
+              )
+              .join("")}</div></section>`
+          : ""
+      }
+      ${
         queries.length
-          ? `<section class="section"><div class="section-head"><h2>最近查过</h2></div><div class="chip-row">${queries
+          ? `<section class="section"><div class="section-head"><h2>最近查过</h2><button class="btn secondary" type="button" data-clear-queries>清除</button></div><div class="chip-row">${queries
               .map((item) => `<a class="chip" href="#/search?q=${encodeURIComponent(item)}" data-nav>${escapeHtml(item)}</a>`)
               .join("")}</div></section>`
           : ""
@@ -204,7 +234,7 @@
           <h2>先看方略</h2>
           <a href="#/plans" data-nav>全部方略</a>
         </div>
-        <div class="plan-grid">${plans.map(planCard).join("")}</div>
+        <div class="plan-grid compact">${plans.map((plan) => planCard(plan, true)).join("")}</div>
       </section>
       <section class="section">
         <div class="section-head">
@@ -346,23 +376,29 @@
         <p class="lede">${escapeHtml(guide.summary)}</p>
         <div class="meta-row">
           <span class="pill">${escapeHtml(category.name)}</span>
-          <span class="pill">${escapeHtml(guide.difficulty)}</span>
+          ${difficultyPill(guide)}
           <span class="pill">${guide.minutes} 分钟</span>
         </div>
         <div class="toolbar">
           <button class="btn" type="button" data-save="${guide.id}">${saved ? "已收藏" : "收藏这篇"}</button>
           <button class="btn secondary" type="button" data-reset-steps="${guide.id}">清除步骤进度</button>
         </div>
+        <nav class="jump-row" aria-label="本页段落">
+          <button type="button" data-jump="sec-judge">先判断</button>
+          <button type="button" data-jump="sec-tools">准备工具</button>
+          <button type="button" data-jump="sec-steps">处理步骤</button>
+          <button type="button" data-jump="sec-stop">停手条件</button>
+        </nav>
       </article>
       <section class="section notice">
         <h2>安全提醒</h2>
         <ul class="plain-list">${guide.safety.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
       </section>
-      <section class="section panel">
+      <section class="section panel" id="sec-judge">
         <h2>先判断</h2>
         <ul class="plain-list">${guide.diagnose.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
       </section>
-      <section class="section panel">
+      <section class="section panel" id="sec-tools">
         <h2>准备工具</h2>
         <div class="tool-list">${
           guide.tools.length
@@ -370,12 +406,17 @@
             : "<p class='muted'>这篇以观察和设置检查为主，通常不需要额外工具。</p>"
         }</div>
       </section>
-      <section class="section panel">
+      <section class="section panel" id="sec-steps">
         <h2>处理步骤</h2>
         <div class="progress-block">
           <p id="step-progress-label">已完成 ${done.size} / ${guide.steps.length} 步</p>
           <progress id="step-progress" max="${guide.steps.length}" value="${done.size}">${done.size} / ${guide.steps.length}</progress>
         </div>
+        ${
+          done.size === guide.steps.length
+            ? `<p class="done-banner">步骤已勾完。若仍异常，先看下面的停手条件。</p>`
+            : ""
+        }
         <ol class="steps">
           ${guide.steps
             .map((step, index) => {
@@ -393,7 +434,7 @@
             .join("")}
         </ol>
       </section>
-      <section class="section notice stop">
+      <section class="section notice stop" id="sec-stop">
         <h2>这些情况请停手</h2>
         <ul class="plain-list">${guide.stopIf.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
       </section>
@@ -410,13 +451,32 @@
     document.title = `${guide.title} | 修一下`;
   }
 
-  function renderPlans() {
-    const plans = data.strategies || [];
+  function renderPlans(query) {
+    const needle = String(query || "").trim().toLowerCase();
+    const plans = (data.strategies || []).filter((plan) => {
+      if (!needle) return true;
+      const haystack = [plan.title, plan.when, ...(plan.aliases || [])].join(" ").toLowerCase();
+      return haystack.includes(needle);
+    });
     main.innerHTML = `
       <h1 class="page-title">方略</h1>
       <p class="lede">先按顺序判断，再打开对应指南。方略只写排查次序，具体动手步骤在指南里。</p>
+      <search class="search">
+        <form action="#/plans" method="get" data-plan-search>
+          <label for="plan-q">筛选方略，例如“漏水”</label>
+          <div class="search-row">
+            <input id="plan-q" name="q" type="search" value="${escapeHtml(query || "")}" autocomplete="off" enterkeyhint="search">
+            <button class="btn" type="submit">筛选</button>
+          </div>
+        </form>
+      </search>
       <section class="section">
-        <div class="plan-grid">${plans.map(planCard).join("")}</div>
+        <div class="section-head"><h2>${plans.length} 条方略</h2></div>
+        ${
+          plans.length
+            ? `<div class="plan-grid">${plans.map(planCard).join("")}</div>`
+            : `<div class="empty"><p>没有匹配的方略。可以换一个更短的词，比如“漏水”“没电”。</p></div>`
+        }
       </section>
     `;
     document.title = "方略 | 修一下";
@@ -461,7 +521,7 @@
         ${
           saved.length
             ? `<div class="card-grid">${saved.map(guideCard).join("")}</div>`
-            : `<div class="empty"><p>还没有收藏。打开一篇指南后，可以点“收藏这篇”。</p></div>`
+            : `<div class="empty"><p>还没有收藏。打开一篇指南后，可以点“收藏这篇”。</p><p><a class="btn" href="#/browse" data-nav>去分类看看</a></p></div>`
         }
       </section>
     `;
@@ -534,7 +594,7 @@
     } else if (route.parts[0] === "g") {
       renderGuide(route.parts[1] || "");
     } else if (route.path === "/plans") {
-      renderPlans();
+      renderPlans(route.params.get("q") || "");
     } else if (route.parts[0] === "p") {
       renderPlan(route.parts[1] || "");
     } else if (route.path === "/saved") {
@@ -549,6 +609,13 @@
   }
 
   document.addEventListener("submit", (event) => {
+    const planForm = event.target.closest("[data-plan-search]");
+    if (planForm) {
+      event.preventDefault();
+      const query = String(new FormData(planForm).get("q") || "").trim();
+      navigate(query ? `#/plans?q=${encodeURIComponent(query)}` : "#/plans");
+      return;
+    }
     const form = event.target.closest("[data-search]");
     if (!form) return;
     event.preventDefault();
@@ -574,6 +641,21 @@
       const id = resetButton.getAttribute("data-reset-steps");
       writeDoneSteps(id, []);
       renderGuide(id);
+      return;
+    }
+    const clearQueries = event.target.closest("[data-clear-queries]");
+    if (clearQueries) {
+      writeList(queryKey, []);
+      renderHome();
+      return;
+    }
+    const jump = event.target.closest("[data-jump]");
+    if (jump) {
+      const target = document.getElementById(jump.getAttribute("data-jump"));
+      if (target) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
     }
   });
 
@@ -591,6 +673,18 @@
     const item = box.closest("li");
     if (item) item.classList.toggle("is-done", box.checked);
     updateStepProgress(id, guide.steps.length);
+    const bannerHost = document.getElementById("sec-steps");
+    const existing = bannerHost && bannerHost.querySelector(".done-banner");
+    const finished = next.size === guide.steps.length;
+    if (bannerHost && finished && !existing) {
+      const banner = document.createElement("p");
+      banner.className = "done-banner";
+      banner.textContent = "步骤已勾完。若仍异常，先看下面的停手条件。";
+      const list = bannerHost.querySelector(".steps");
+      bannerHost.insertBefore(banner, list);
+    } else if (existing && !finished) {
+      existing.remove();
+    }
   });
 
   window.addEventListener("hashchange", render);

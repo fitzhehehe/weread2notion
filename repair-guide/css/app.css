@@ -28,7 +28,7 @@
     color-scheme: light;
     --ink: #11161a;
     --muted: #4b5563;
-    --paper: #f4f7fb;
+    --paper: #ffffff;
     --card: #ffffff;
     --line: #d7e0ea;
     --accent: #0071ce;
@@ -51,11 +51,8 @@
   }
 
   body {
-    accent-color: var(--accent);
-  }
-
-  body {
     min-block-size: 100dvh;
+    accent-color: var(--accent);
   }
 
   a {
@@ -351,10 +348,62 @@
 
   .place {
     min-block-size: 7.4rem;
+    border-inline-start: 5px solid var(--accent);
   }
 
   .plan-card {
     border-inline-start: 5px solid var(--accent);
+  }
+
+  .plan-grid.compact {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .plan-grid.compact .plan-card {
+    min-block-size: 0;
+  }
+
+  .resume-card {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--line);
+    border-inline-start: 5px solid var(--accent);
+    border-radius: 0.85rem;
+    background: #f3f8fd;
+    text-decoration: none;
+  }
+
+  .jump-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  .jump-row button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--tap);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    background: white;
+    color: var(--accent-ink);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .done-banner {
+    padding: 0.9rem 1rem;
+    border-radius: 0.85rem;
+    background: #e7f2fb;
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+
+  [id^="sec-"] {
+    scroll-margin-top: 5.5rem;
   }
 
   .place small,
@@ -431,6 +480,22 @@
     color: var(--ink);
     font-size: 0.78rem;
     font-weight: 700;
+  }
+
+  .pill.easy {
+    background: #e7f2fb;
+    color: var(--accent-ink);
+  }
+
+  .pill.mid {
+    background: white;
+    color: #11161a;
+    border: 1px solid #11161a;
+  }
+
+  .pill.progress {
+    background: #e7f2fb;
+    color: var(--accent-ink);
   }
 
   .notice,
